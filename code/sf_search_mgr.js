@@ -207,6 +207,7 @@ function get_tgt_rx_options(all_ops){
 	return all_ops;
 }
 
+/*
 function set_rxtgt_cls_itm_ui(id_itm){
 	const dv_itm = document.getElementById(id_itm);
 	if(dv_itm == null){
@@ -218,7 +219,7 @@ function set_rxtgt_cls_itm_ui(id_itm){
 		set_ui_rx_op(dv_itm, cod);
 		dv_itm.classList.add("is_option");
 	}
-}
+}*/
 
 function set_tra_cls_itm_ui(id_itm){
 	const dv_itm = document.getElementById(id_itm);
@@ -233,23 +234,27 @@ function set_tra_cls_itm_ui(id_itm){
 }
 
 function update_ot_ui(dv_ret, cod){
+	/*
 	const dv_rx_tgt = document.getElementById("id_rx_tgt");
 	if(dv_rx_tgt.rx_in_cod == "OT"){
 		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	}
+	}*/
 }
 
 function update_nt_ui(dv_ret, cod){
+	/*
 	const dv_rx_tgt = document.getElementById("id_rx_tgt");
 	if(dv_rx_tgt.rx_in_cod == "NT"){
 		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	}
+	}*/
 }
 
 function update_loc_ui(dv_ret, cod){
+	/*
 	const dv_rx_tgt = document.getElementById("id_rx_tgt");
 	dv_rx_tgt.rx_in_cod = "LOC";
 	set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
+	*/
 }
 
 function go_home_sebib(){
@@ -274,14 +279,18 @@ function init_menus(){
 	dv_old_tes.classList.add("is_match_ot");
 	dv_old_tes.update_ui_fn = update_ot_ui;
 	add_menu(dv_menus, dv_old_tes, gvar.old_crit_txt);
+
 	const dv_new_tes = document.getElementById("id_new_test");
 	dv_new_tes.classList.add("is_match_nt");
 	dv_new_tes.update_ui_fn = update_nt_ui;
 	add_menu(dv_menus, dv_new_tes, gvar.new_crit_txt);
+
 	const dv_loc_bib = document.getElementById("id_loc_bib");
 	dv_loc_bib.classList.add("is_match_loc");
 	dv_loc_bib.update_ui_fn = update_loc_ui;
 	add_menu(dv_menus, dv_loc_bib, gvar.loc_bible);
+
+	/*
 	const dv_rx_tgt = document.getElementById("id_rx_tgt");
 	dv_rx_tgt.get_options_fn = get_tgt_rx_options;
 	dv_rx_tgt.update_ui_fn = set_htm_rx_in;
@@ -294,7 +303,10 @@ function init_menus(){
 
 	const dv_tra_txt = document.createElement("div");
 	dv_rx_tgt.after(dv_tra_txt);
-	
+	*/
+	const dv_tra_txt = document.createElement("div");
+	dv_loc_bib.after(dv_tra_txt);
+
 	const straid = gvar.lang_utra[gvar.lang];
 	
 	dv_tra_txt.id = id_tra_txt;
@@ -380,9 +392,10 @@ function get_ui_conf(){
 	const newt = dv_new_tes.innerHTML.trim();
 	const dv_loc_bib = document.getElementById("id_loc_bib");
 	const loc_bib = dv_loc_bib.innerHTML.trim();
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
+	//const dv_rx_tgt = document.getElementById("id_rx_tgt");
 
-	const rxtgt = dv_rx_tgt.rx_in_cod;
+	//const rxtgt = dv_rx_tgt.rx_in_cod;
+	const rxtgt = "LOC";
 	const otxt = gvar.biblang.presentation;
 	const dv_expr = document.getElementById(id_expression);
 	const expr = dv_expr.value.trim();
@@ -416,11 +429,12 @@ function set_ui_conf(conf){
 	if(conf.curr_LOC != null){
 		dv_loc_bib.innerHTML = conf.curr_LOC;
 	}
+	/*
 	const dv_rx_tgt = document.getElementById("id_rx_tgt");
 	if(conf.regex_input != null){
 		dv_rx_tgt.rx_in_cod = conf.regex_input.toUpperCase();
 		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	}
+	}*/
 	const dv_expr = document.getElementById(id_expression);
 	if(conf.expr != null){
 		dv_expr.value = conf.expr;
@@ -434,13 +448,14 @@ async function do_select(prv_conf){
 	const newt = dv_new_tes.innerHTML.trim();
 	const dv_loc_bib = document.getElementById("id_loc_bib");
 	const loc_bib = dv_loc_bib.innerHTML.trim();
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
+	//const dv_rx_tgt = document.getElementById("id_rx_tgt");
 	const dv_expr = document.getElementById(id_expression);
 	const expr = dv_expr.value.trim();
 	
-	const rxtgt = dv_rx_tgt.rx_in_cod;
+	//const rxtgt = dv_rx_tgt.rx_in_cod;
+	const rxtgt = "LOC";
 	const rxin = rxtgt.toLowerCase();
-	
+
 	const dv_dbg_log = document.getElementById(id_dbg_data);
 	if(dv_dbg_log != null){
 		gvar.dbg_biblang = true;
@@ -863,9 +878,11 @@ export async function fill_verses(bl_obj){
 		dv_new_tes.innerHTML = newt;
 		const dv_loc_bib = document.getElementById("id_loc_bib");
 		dv_loc_bib.innerHTML = loc_bib;	
+		/*
 		const dv_rx_tgt = document.getElementById("id_rx_tgt");
 		dv_rx_tgt.rx_in_cod = rxi_val;
 		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
+		*/
 	}
 	
 	let bib_ot = gvar.biblang.curr_LOC;

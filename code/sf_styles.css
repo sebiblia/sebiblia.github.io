@@ -410,7 +410,7 @@ a.exam_ref:hover {
 
 .grid_menus {
 	display: grid;
-	grid-template-columns: 15fr 15fr 15fr 15fr 15fr;
+	grid-template-columns: 15fr 15fr 15fr 15fr;
 	grid-template-rows: auto;
 	background-color: #3a6be8;
 }
@@ -614,23 +614,23 @@ a.exam_ref:hover {
 }
 
 .is_bh_en_tra {
-	background-color: #754e75;
+	background-color: #767600;
 }
 
 .is_bh_en2es_tra {
-	background-color: #754e75;
+	background-color: #767600;
 }
 
 .is_stg_en_tra {
-	background-color: #254b70;
+	background-color: #767600;
 }
 
 .is_stg_es_tra {
-	background-color: #254b70;
+	background-color: #767600;
 }
 
 .is_stg_loc_tra {
-	background-color: #b60000;
+	background-color: #767600;
 }
 
 .is_verse_oper {

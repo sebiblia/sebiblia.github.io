@@ -8,7 +8,7 @@ Las condiciones de busqueda son muy flexibles y configurables. Esto se logra med
 
 ## Interfaz basica
 
-![Interfaz inicial](https://SeBiblia.github.io/img/ui1.jpg)
+![Interfaz inicial](https://SeBiblia.github.io/img/user_interface.jpg)
 
 ## Condición de busqueda
 
