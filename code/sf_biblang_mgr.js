@@ -939,6 +939,21 @@ export function parse_citation(tm){
 	const matches = tm.match(regex_citation);
 	if(matches){
 		const nam = matches[1].toLowerCase();
+
+		const rng_dat = range_nams[nam];
+		if(rng_dat != null){
+			const b1 = rng_dat[0];
+			const vr1 = "" + b1 + ":1:1";
+
+			const b2 = rng_dat[rng_dat.length - 1];
+			const c2 = get_last_chapter(b2);
+			const v2 = Number(cha_sz[b2][c2]);
+			const vr2 = "" + b2 + ":" + c2 + ":" + v2;
+
+			const rng = fill_range(vr1, vr2);
+			return rng;
+		}
+
 		const book = is_book_name(nam);
 		if(! book){ return false; }
 		const book_num = Number(book);
