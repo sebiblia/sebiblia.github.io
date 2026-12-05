@@ -915,7 +915,22 @@ function is_number(val){
 	return false;
 }
 
-const regex_citation = /^([^.-]+)[.-](\d+)(.*)/;
+function get_last_chapter(book_num){
+	const cha_sz = bib_chapter_sizes;
+	const all_chap = cha_sz[book_num];
+	if(all_chap == null){
+		return null;
+	}
+	const arr_chap = Object.keys(all_chap);
+	const max_chap = Math.max(...arr_chap);
+	if(all_chap[max_chap] == null){
+		return null;
+	}
+	return Number(max_chap);
+}
+
+//const regex_citation = /^([^.-]+)[.-](\d+)(.*)/;
+const regex_citation = /^([^.-]+)[.-](\d*)(.*)/;
 
 export function parse_citation(tm){
 	const cha_sz = bib_chapter_sizes;
@@ -923,17 +938,38 @@ export function parse_citation(tm){
 	citobj.txt = tm;
 	const matches = tm.match(regex_citation);
 	if(matches){
-		let nam = matches[1].toLowerCase();
+		const nam = matches[1].toLowerCase();
 		const book = is_book_name(nam);
 		if(! book){ return false; }
-		citobj.book = Number(book);
-		citobj.chapter = Number(matches[2]);
-		if(cha_sz[citobj.book] == null){
+		const book_num = Number(book);
+
+		if(cha_sz[book_num] == null){
 			return false;
 		}
-		if(cha_sz[citobj.book][citobj.chapter] == null){
+
+		const chap = matches[2]
+		if(chap.length == 0){
+			const v1 = "" + book_num + ":1:1";
+
+			const last_chapter = get_last_chapter(book_num);
+			if(last_chapter == null){
+				return false;
+			}
+			const last_verse = Number(cha_sz[book_num][last_chapter]);
+
+			const v2 = "" + book_num + ":" + last_chapter + ":" + last_verse;
+
+			const rng = fill_range(v1, v2);
+			return rng;
+		}
+
+		const chap_num = Number(chap);
+		if(cha_sz[book_num][chap_num] == null){
 			return false;
 		}
+
+		citobj.book = book_num;
+		citobj.chapter = chap_num;
 		let rest = matches[3];
 		
 		if(rest.length > 0){
@@ -1108,6 +1144,7 @@ async function calc_scode(scode){
 	return robj;
 }
 
+/*
 async function calc_citation(cit){
 	const rop = cit.txt;
 	if(gvar.dbg_biblang){
@@ -1119,7 +1156,7 @@ async function calc_citation(cit){
 	
 	const rng = fill_range(v1, v2);
 	return { op: rop, lverses: rng, };
-}
+}*/
 
 function calc_verse_id(wrd, prev){
 	if(prev == GET_TOK){

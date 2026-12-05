@@ -82,6 +82,8 @@ async function main_biblang_command(){
 	init_biblang('es');
 	
 	const bl_obj = await eval_biblang_command(command);
+	//console.log(bl_obj);
+
 	const all_bibobj = await fill_verses(bl_obj);
 	
 	console.log(all_bibobj);

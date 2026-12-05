@@ -188,10 +188,6 @@ Permite seleccionar sobre que texto del Nuevo Testamento se van hacer las busque
 
 Permite seleccionar sobre que texto TRADUCIDO se va a usar en las busquedas. Es equivalente a ejecutar un [comando de campo LOC](#texto-traducido-loc) antes de la busqueda.
 
-### Menu o campo RX
-
-Permite seleccionar sobre que texto (OT, NT o LOC) se van hacer las busquedas de [Texto](#palabra) o de [Expresiones Regulares](#expresión-regular). Los versiculos resultado se muestran en el texto seleccionado, a menos que haya [comandos](#dónde-busca-palabras-y-expresiones-regulares-rx) que modifiquen dicho comportamiento. Es equivalente a ejecutar un [comando de campo RX](#dónde-busca-palabras-y-expresiones-regulares-rx) antes de la busqueda.
-
 ### Menu o campo D
 
 Permite seleccionar el Diccionario de TRADUCCION que se va a usar en el analisis textual de un versiculo. 
