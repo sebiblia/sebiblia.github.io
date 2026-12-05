@@ -1461,8 +1461,8 @@ function add_text_analysis_word(dv_ana, bibobj, tok, is_added){
 		cri = bibobj.conv_fn(wd_id);
 	}
 	if(ocus_rx != null){
-		const tg1 = insert_all_tags(wd_id, ocus_rx, "is_match_txta");
-		const tg2 = insert_all_tags(cri, ocus_rx, "is_match_txta");
+		const tg1 = insert_all_tags(wd_id, ocus_rx, "is_match_txta", bibobj);
+		const tg2 = insert_all_tags(cri, ocus_rx, "is_match_txta", bibobj);
 		wd_id = tg1.txt;
 		cri = tg2.txt;
 	}
@@ -1713,7 +1713,8 @@ function insert_tag(htm, pos, tag){
 	htm.lpos = pos;
 }
 
-function insert_all_tags(vs_txt, vs_ocu, cls, bk_num){
+function insert_all_tags(vs_txt, vs_ocu, cls, bibobj){
+	const bk_num = bibobj.book;
 	const socu = vs_ocu.sort(cmp_ocurrence);
 
 	const ini_tag = `<span class="${cls}">`;
@@ -1765,7 +1766,7 @@ function set_css_matches(vs_txt, bibobj, bl_obj){
 	
 	const vs_ocu = bl_obj.all_ocu[bib][vs_id];
 	
-	const htm = insert_all_tags(vs_txt, vs_ocu, cls, bibobj.book);
+	const htm = insert_all_tags(vs_txt, vs_ocu, cls, bibobj);
 	return htm.txt;	
 }
 
@@ -2176,7 +2177,7 @@ function turn_on_scod(bibobj, tok){
 	const vs_txt = dv_txt.orig_txt;
 	const rxo = new RegExp(tok.sco, "g");
 	const vs_ocu = get_txt_matches(vs_txt, rxo);
-	const htm = insert_all_tags(vs_txt, vs_ocu, "is_sel_scod");
+	const htm = insert_all_tags(vs_txt, vs_ocu, "is_sel_scod", bibobj);
 	dv_txt.innerHTML = htm.txt;
 }
 
@@ -2530,8 +2531,6 @@ function get_matches_txta_rx(itm_txt){
 	const rxo = new RegExp(rx_str, "g");
 	const vs_ocu = get_txt_matches(itm_txt, rxo);
 	return vs_ocu;
-	//const htm = insert_all_tags(vs_txt, vs_ocu, "is_sel_scod");
-	//dv_txt.innerHTML = htm.txt;
 }
 
 function add_scods_matches(bibobj, bl_obj){
