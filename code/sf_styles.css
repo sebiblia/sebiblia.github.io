@@ -605,6 +605,11 @@ a.exam_ref:hover {
 	border: 2px solid #55007f;
 }
 
+.is_tra_txt {
+	background-color: #767600;
+	border: 2px solid #767600;
+}
+
 .is_uKJV_tra {
 	background-color: #767600;
 }

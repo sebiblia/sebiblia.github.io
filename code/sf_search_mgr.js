@@ -119,6 +119,7 @@ function get_crit_cod(val_sel){
 	return null;
 }
 
+/*
 function set_ui_rx_cls(dv_butt, cls){
 	dv_butt.classList.remove("is_match_ot");
 	dv_butt.classList.remove("is_match_nt");
@@ -164,7 +165,7 @@ function set_ui_tra(dv_tra, cod){
 	if(gvar.tra_class[cod] != null){
 		dv_tra.classList.add(gvar.tra_class[cod]);
 	}
-}
+}*/
 
 function set_selec(dv_ret, val_sel){
 	const cod = get_crit_cod(val_sel);
@@ -176,23 +177,23 @@ function set_selec(dv_ret, val_sel){
 	}
 }
 
-function add_menu(dv_menus, dv_menu, ops_menu, update_fn){
+function add_menu(dv_menus, dv_menu, ops_menu, cls_itms){
 	dv_menu.addEventListener('click', function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		const all_ops = Object.values(ops_menu);
 		if(dv_menu.get_options_fn != null){
 			dv_menu.get_options_fn(all_ops);
 		}
-		let cls_itm = null;
+		/*let cls_itm = null;
 		if(dv_menu.set_cls_itm_fn != null){
 			cls_itm = dv_menu.set_cls_itm_fn;
-		}
+		}*/
 
 		const cls_men = ["is_block", "grid_menus_back", "grid_item_all_col"];
 		toggle_select_option(dv_menus, id_crit_sele, all_ops, function(dv_ret, dv_ops, val_sel, idx_sel){
 			set_selec(dv_menu, val_sel);
 			dv_ops.remove();
-		}, cls_men, cls_itm);
+		}, cls_men, cls_itms);
 		return;
 	});
 }
@@ -228,7 +229,7 @@ function set_tra_cls_itm_ui(id_itm){
 	}
 	const cod = get_crit_cod(dv_itm.innerHTML.trim());
 	if(cod != null){
-		set_ui_tra(dv_itm, cod);
+		//set_ui_tra(dv_itm, cod);
 		dv_itm.classList.add("is_option");
 	}
 }
@@ -277,18 +278,18 @@ function init_menus(){
 	
 	const dv_old_tes = document.getElementById("id_old_test");
 	dv_old_tes.classList.add("is_match_ot");
-	dv_old_tes.update_ui_fn = update_ot_ui;
-	add_menu(dv_menus, dv_old_tes, gvar.old_crit_txt);
+	//dv_old_tes.update_ui_fn = update_ot_ui;
+	add_menu(dv_menus, dv_old_tes, gvar.old_crit_txt, ["is_option", "is_match_ot"]);
 
 	const dv_new_tes = document.getElementById("id_new_test");
 	dv_new_tes.classList.add("is_match_nt");
-	dv_new_tes.update_ui_fn = update_nt_ui;
-	add_menu(dv_menus, dv_new_tes, gvar.new_crit_txt);
+	//dv_new_tes.update_ui_fn = update_nt_ui;
+	add_menu(dv_menus, dv_new_tes, gvar.new_crit_txt, ["is_option", "is_match_nt"]);
 
 	const dv_loc_bib = document.getElementById("id_loc_bib");
 	dv_loc_bib.classList.add("is_match_loc");
-	dv_loc_bib.update_ui_fn = update_loc_ui;
-	add_menu(dv_menus, dv_loc_bib, gvar.loc_bible);
+	//dv_loc_bib.update_ui_fn = update_loc_ui;
+	add_menu(dv_menus, dv_loc_bib, gvar.loc_bible, ["is_option", "is_match_loc"]);
 
 	/*
 	const dv_rx_tgt = document.getElementById("id_rx_tgt");
@@ -311,14 +312,15 @@ function init_menus(){
 	
 	dv_tra_txt.id = id_tra_txt;
 	dv_tra_txt.classList.add("bib_item", "is_option");
+	dv_tra_txt.classList.add("is_tra_txt");
 	dv_tra_txt.innerHTML = straid;
 	dv_tra_txt.update_ui_fn = (dv_ret, cod) => {
-		set_ui_tra(dv_ret, cod);
+		//set_ui_tra(dv_ret, cod);
 		refresh_text_analysis();
 	};
-	dv_tra_txt.set_cls_itm_fn = set_tra_cls_itm_ui;
-	add_menu(dv_menus, dv_tra_txt, gvar.tra_txt);
-	set_ui_tra(dv_tra_txt, dv_tra_txt.innerHTML.trim());
+	//dv_tra_txt.set_cls_itm_fn = set_tra_cls_itm_ui;
+	add_menu(dv_menus, dv_tra_txt, gvar.tra_txt, ["is_option", "is_tra_txt"]);
+	//set_ui_tra(dv_tra_txt, dv_tra_txt.innerHTML.trim());
 	
 	const dv_search = document.getElementById(id_search);
 	const inp_box = document.createElement("input");
