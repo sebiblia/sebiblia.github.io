@@ -312,14 +312,14 @@ function init_menus(){
 	
 	dv_tra_txt.id = id_tra_txt;
 	dv_tra_txt.classList.add("bib_item", "is_option");
-	dv_tra_txt.classList.add("is_tra_txt");
+	dv_tra_txt.classList.add("is_match_dic");
 	dv_tra_txt.innerHTML = straid;
 	dv_tra_txt.update_ui_fn = (dv_ret, cod) => {
 		//set_ui_tra(dv_ret, cod);
 		refresh_text_analysis();
 	};
 	//dv_tra_txt.set_cls_itm_fn = set_tra_cls_itm_ui;
-	add_menu(dv_menus, dv_tra_txt, gvar.tra_txt, ["is_option", "is_tra_txt"]);
+	add_menu(dv_menus, dv_tra_txt, gvar.tra_txt, ["is_option", "is_match_dic"]);
 	//set_ui_tra(dv_tra_txt, dv_tra_txt.innerHTML.trim());
 	
 	const dv_search = document.getElementById(id_search);
@@ -1453,6 +1453,17 @@ async function toggle_text_analysis(dv_txt, bibobj, bl_obj){
 	refresh_text_analysis();
 }
 
+function turn_off_prv_tok_items(bibobj){
+	if(bibobj.prv_tok_t3 != null){
+		const cls_on_t3 = "is_sel_scod";
+		bibobj.prv_tok_t3.classList.remove(cls_on_t3);
+	}
+	if(bibobj.prv_tok_t5 != null){
+		const cls_on_t5 = "is_sel_scod";
+		bibobj.prv_tok_t5.classList.remove(cls_on_t5);
+	}
+}
+
 function add_text_analysis_word(dv_ana, bibobj, tok, is_added){
 	let cri = "";
 	let wd_id = tok.id;
@@ -1504,16 +1515,46 @@ function add_text_analysis_word(dv_ana, bibobj, tok, is_added){
 	t3.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		const dv_togg = toggle_scod_menu(t5, bibobj, tok);
-		if(dv_togg != null){
+		/*if(dv_togg != null){
 			turn_on_scod(bibobj, tok);
 			t3.classList.add("is_sel_scod");
 			dv_togg.when_remove_fn = () => {
 				set_orig_txt(bibobj);
 				t3.classList.remove("is_sel_scod");
 			};
+		}*/
+		turn_off_prv_tok_items(bibobj);
+		if(dv_togg == null){
+			set_orig_txt(bibobj);
+			t3.classList.remove(cls_on_t3);
 		}
-	});		
-	
+		const cls_on_t3 = "is_sel_scod";
+		const is_on = t3.classList.contains(cls_on_t3);
+		if(is_on){
+			set_orig_txt(bibobj);
+			t3.classList.remove(cls_on_t3);
+		} else {
+			turn_on_scod(bibobj, tok);
+			t3.classList.add(cls_on_t3);
+			bibobj.prv_tok_t3 = t3;
+		}
+	});
+
+	t5.addEventListener('click', async function() {
+		if((gvar != null) && gvar.skip_click){ return; }
+		turn_off_prv_tok_items(bibobj);
+		const cls_on_t5 = "is_sel_scod";
+		const is_on = t5.classList.contains(cls_on_t5);
+		if(is_on){
+			set_orig_txt(bibobj);
+			t5.classList.remove(cls_on_t5);
+		} else {
+			turn_on_scod(bibobj, tok);
+			t5.classList.add(cls_on_t5);
+			bibobj.prv_tok_t5 = t5;
+		}
+	});
+
 }
 
 function add_all_added(dv_ana, bibobj, tok){

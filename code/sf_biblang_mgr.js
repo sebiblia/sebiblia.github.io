@@ -225,7 +225,7 @@ export function reset_curr_range(){
 
 function reset_texta(){
 	gvar.biblang.txta_verse = null;
-	gvar.biblang.txta_rx = null;
+	gvar.biblang.txta_rx = null;	// FIND TEXT WITHIN THE TEXT ANALISYS. Only activated when using .txta special operator.
 }
 
 function reset_presentation(){
