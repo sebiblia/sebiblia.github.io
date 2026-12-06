@@ -1780,9 +1780,6 @@ function update_history(command){
 	
 	const lpos = his.length - 1;
 	if(! gvar.as_local){
-		if(gvar.biblang.his_first_pushed == null){
-			gvar.biblang.his_first_pushed = lpos;
-		}
 		window.history.pushState(lpos, '');
 	}
 }
@@ -1815,10 +1812,10 @@ export async function eval_biblang_command(command, config){
 	
 	dbg_log_all_loaded_files();
 	
-	if(! gvar.biblang.recovering_his){
-		update_history(command);
-	} else {
+	if(gvar.biblang.recovering_his){
 		gvar.biblang.recovering_his = null;
+	} else {
+		update_history(command);
 	}
 	
 	if(gvar.dbg_biblang){

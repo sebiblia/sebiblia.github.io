@@ -28,6 +28,7 @@ const DEBUG_ADD_SCOD_OCUS = false;
 const DEBUG_PERSISTANCE = false;
 const DEBUG_FORMAT = false;
 const DEBUG_MOUSE = false;
+const DEBUG_HISTORY = false;
 
 const WITH_AUX_BUTTON = false;
 
@@ -540,12 +541,6 @@ async function forward_history(){
 	if(idx == null){
 		return;
 	}
-	const fst = gvar.biblang.his_first_pushed;
-	if((fst != null) && (fst <= idx)){
-		window.history.forward();
-		return;
-	}
-	
 	await do_history_idx(idx + 1);
 }
 
@@ -557,16 +552,13 @@ async function back_history(){
 	} else {
 		idx--;
 	}
-	const fst = gvar.biblang.his_first_pushed;
-	if((fst != null) && (fst <= idx)){
-		window.history.back();
-		return;
-	}
-	
 	await do_history_idx(idx);
 }
 
 async function do_history_idx(idx){
+	if(DEBUG_HISTORY){
+		console.log(`do_history_idx. idx = ${idx}`);
+	}
 	const his = gvar.biblang.history;
 	if((idx >= 0) && (idx < his.length)){
 		const dv_expr = document.getElementById(id_expression);
@@ -581,6 +573,10 @@ async function do_history_idx(idx){
 }
 
 async function pop_history_handler(ev){
+	if(DEBUG_HISTORY){
+		console.log(`pop_history_handler`);
+		console.log(ev);
+	}
 	if(ev.state){
 		const idx = ev.state;
 		await do_history_idx(idx);
@@ -603,6 +599,11 @@ export async function start_srch_mgr(curr_lang){
 		clean_params_in_url();
 		await do_select(conf);
 	}
+}
+
+function clean_params_in_url(){
+	const url = window.location.origin + window.location.pathname;
+	window.history.replaceState([], document.title, url);;
 }
 
 function get_conversion_func(){
@@ -1378,6 +1379,8 @@ function read_storage_state(){
 		if(stat.hist != null){
 			if(gvar.biblang == null){ gvar.biblang = {}; } 
 			gvar.biblang.history = stat.hist;
+			//gvar.biblang.his_idx_pop = stat.hist.length - 1;
+			gvar.biblang.his_idx_pop = null;
 		}
 	}
 }
@@ -2129,11 +2132,6 @@ function find_GET_parameter(prm_nm) {
 			if(tmp[0] === prm_nm){ result = decodeURIComponent(tmp[1]); }
 	});
 	return result;
-}
-
-function clean_params_in_url(){
-	const url = window.location.origin + window.location.pathname;
-	window.history.replaceState([], document.title, url);;
 }
 
 function set_search_from_url(){
