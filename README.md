@@ -4,7 +4,7 @@
 
 La aplicación [SeBiblia.github.io](https://SeBiblia.github.io) permite el **ESTUDIO** de la **BIBLIA** en sus **IDIOMAS ORIGINALES** (hebreo y griego) **SIN NECESIDAD de HABLARLOS** porque esta diseñada para facilitar la **BUSQUEDA y NAVEGACION** de los textos en los idiomas ORIGINALES (hebreo y griego) pero **LEYENDO en el idioma TRADUCIDO** (Español o Inglés), usando fundamentalmente **[codigos Strong](#codigo-strong)** que con solo **HACER CLICK** y **sin memorizarlos** pueden hacer busquedas sobre los textos escritos en hebreo y griego para luego LEER los resultados de la busqueda en el idioma traducido de preferencia. 
 
-Las condiciones de busqueda son muy flexibles y configurables. Esto se logra mediante un pequeño [lenguaje computacional](#lenguaje-biblang) sobre conjuntos de versiculos que se puede **APRENDER sobre la MARCHA** siguiendo los **EJEMPLOS** de busqueda. Y la navegación se logra con varios **menus desplegables** que se activan haciendo click sobre los textos de respuesta y que abren diferentes opciones de busquedas automaticas con solo hacer un click.
+Las condiciones de busqueda son muy flexibles y configurables. Esto se logra mediante un pequeño [lenguaje computacional](#lenguaje-biblang) que se puede **APRENDER sobre la MARCHA**. El lenguaje calcula conjuntos de versiculos y los despliega. Haga click sobre cada ejemplo de los **EJEMPLOS** que encuentra en el menu superior derecho (tres rayas) para empezar a entender lo que se puede hacer. La navegación se logra con varios **menus desplegables** que se activan haciendo click sobre los textos de cada versiculo y que abren diferentes opciones de busquedas automaticas con solo hacer un click.
 
 ## Interfaz basica
 
@@ -12,7 +12,9 @@ Las condiciones de busqueda son muy flexibles y configurables. Esto se logra med
 
 ## Condición de busqueda
 
-La condicion de busqueda es en realidad un pequeño [lenguaje computacional](#lenguaje-biblang) sobre conjuntos de versiculos pero los criterios básicos de seleccion de conjuntos de versiculos son los siguientes:
+La condicion de busqueda es en realidad un pequeño [lenguaje computacional](#lenguaje-biblang) que calcula conjuntos de versiculos. 
+
+Los criterios básicos de seleccion de conjuntos de versiculos son los siguientes:
 
 ###  Codigo Strong
 
@@ -26,7 +28,7 @@ Los codigos Strong SIEMPRE se buscan en TODA la biblia. Si son codigos griegos s
 
 Los codigos Strong son esencialmente un conjunto de números que el teólogo [James Strong](https://es.wikipedia.org/wiki/James_Strong_(te%C3%B3logo)) asignó a cada raiz de vocablo hebreo o griego correspondiente a cada palabra en inglés de la traduccion al inglés de la biblia conocida como [King James Version](https://en.wikipedia.org/wiki/King_James_Version) o KJV.
 
-Con ésta aplicación de estudio profundo de la biblia, usando los [códigos Strong](https://es.wikipedia.org/wiki/Concordancia_de_Strong), una persona que no sabe ni hebreo ni griego, puede buscar en los textos hebreos y griegos de la biblia, de los manuscritos y textos criticos mas importantes, los versiculos con un determinado vocablo hebreo o griego, y luego tomar los versiculos encontrados, que ya sabe contienen el vocablo hebreo o griego, y leerlos comodamente en español o inglés en la traduccion de preferencia. 
+Con ésta aplicación de estudio profundo de la biblia, usando los [códigos Strong](https://es.wikipedia.org/wiki/Concordancia_de_Strong), una persona que no sabe ni hebreo ni griego, puede buscar en los textos hebreos y griegos de la biblia, de los manuscritos y textos criticos mas importantes, los versiculos con un determinado vocablo hebreo o griego, y luego tomar los versiculos encontrados, que el programa encuentra en los idiomas originales, y leerlos comodamente en español o inglés en la traduccion de preferencia. Usted puede comprobar que efectivamente cada versiculo tiene el codigo Strong haciendo click sobre el texto de cada versiculo porque esta accion habe el **ANALISIS TEXTUAL** del versiculo, y en este vera en **VERDE** el codigo Strong encontrado.
 
 Las versiones de texto traducido incluyen la Reina Valera 1909 (RVA) y la Sagrada Biblia Libre para el Mundo (SBLM) por ser versiones que NO requieren permisos de derechos de autor y esta aplicación es para el estudio gratuito de la biblia en general, no solo de 500 versiculos.
 
@@ -52,12 +54,44 @@ Lo mas normal es buscar palabras en el texto traducido, ya sea Español o Inglé
 
 En el campo de busqueda tambien se pueden escribir versículos usando nombres en Inglés, Español o abreviaturas en inglés. Los nombres pueden ir con o sin tildes. También pueden ir en mayusculas o en minusculas o mixto.
 
-#### Inglés: 
+#### Formatos típicos
+
+- libro.capitulo:versiculo
+- libro.capitulo:versiculo-versiculo
+- libro.capitulo
+- libro.
+
+Las citas biblicas deben ir **SIN** espacios.
+
+##### Formatos especiales
+
+###### Español
+
+- at.
+- nt.
+- ev.
+- pa.
+- toda.
+
+###### Ingles
+
+- ot.
+- nt.
+- go.
+- pa.
+- all.
+
+
+Cada una corresponde a "antiguo testamento", "nuevo testamento", "evangelios", "cartas paulinas", "toda la biblia". Los formatos especiales funcionan como rangos de busqueda al usarlos con las [operaciones binarias](#operaciones-binarias). Si solo pone el formato especial, el resultado es **TODOS** los versiculos de dicho formato (lo cual dependiendo de su celular o computador puede tomar un tiempo en desplegar en pantalla). 
+
+Ejemplo normal: [ev. & jose](https://sebiblia.github.io/es/tool.html?biblang=ev.%20%26%20jose&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) Busca en todos los evangelos la palabra jose, porque toma el conjunto de versiculos de TODOS los evangelios y los intersecta con los versiculos en los que encuentra la palabra "jose" (ver las [operaciones binarias](#operaciones-binarias)).
+
+#### Nombres de libros en Inglés: 
 
 genesis, exodus, leviticus,	numbers, deuteronomy, joshua, judges, ruth, 1_samuel, 2_samuel, 1_kings, 2_kings, 1_chronicles, 2_chronicles, ezra, nehemiah, esther, job, psalms, proverbs, ecclesiastes, songs, isaiah, jeremiah, lamentations, ezekiel, daniel, hosea, joel, amos, obadiah,
 jonah, micah, nahum, habakkuk, zephaniah, haggai, zechariah, malachi, matthew, mark, luke, john, acts, romans, 1_corinthians, 2_corinthians, galatians, ephesians, philippians, colossians, 1_thessalonians, 2_thessalonians, 1_timothy, 2_timothy, titus, philemon, hebrews, james, 1_peter, 2_peter, 1_john, 2_john, 3_john, jude, revelation,
 
-#### Español:
+#### Nombres de libros en Español:
 
 génesis, éxodo, levítico, números, deuteronomio, josué, jueces, rut, 1_samuel, 2_samuel, 1_reyes, 2_reyes, 1_crónicas, 2_crónicas, esdras, nehemías, ester, job, salmos, proverbios, eclesiastés, cantares, isaías, jeremías, lamentaciones, ezequiel, daniel, oseas, joel, amós, abdías, jonás, miqueas, nahúm, habacuc, sofonías, hageo, zacarías, malaquías, mateo, marcos, lucas, juan, hechos, romanos, 1_corintios, 2_corintios, gálatas, efesios, filipenses, colosenses, 1_tesalonicenses, 2_tesalonicenses, 1_timoteo, 2_timoteo, tito, filemón, hebreos, santiago, 1_pedro, 2_pedro, 1_juan, 2_juan, 3_juan, judas, apocalipsis,
 
@@ -69,7 +103,7 @@ gen, exo, lev, num, deu, jos, jdg, rth, 1sa, 2sa, 1ki, 2ki, 1ch, 2ch, ezr, neh, 
 
 gen, exo, lev, num, deu, jos, jue, rut, 1sa, 2sa, 1re, 2re, 1cr, 2cr, esd, neh, est, job, sal, pro, ecl, can, isa, jer, lam, eze, dan, ose, joe, amo, abd, jon, miq, nah, hab, sof, hag, zac, mal, mat, mar, luc, jua, hch, rom, 1co, 2co, gal, efe, fil, col, 1te, 2te, 1ti, 2ti, tit, flm, heb, stg, 1pe, 2pe, 1ju, 2ju, 3ju, jud, apo, 
 
-#### observaciones
+#### Ejemplos de citas biblicas
 
 Los nombres completos con mas de tres letras, NO las abreviaturas, pueden tener hasta 2 letras mal y la aplicación aproximara al nombre mas cercano.
 
@@ -137,10 +171,6 @@ Ejemplo: [/dijo.$/](https://sebiblia.github.io/es/tool.html?biblang=%2Fdijo.%24%
 El objetivo de los comandos es alterar la CONFIGURACION de la busqueda. La mayoria son equivalentes a usar la interfaz de la aplicacion para configurar la busqueda usando los [menus desplegables](#menus-de-configuracion). 
 
 Los comandos retornan CERO (0) versiculos, así que cuando se usan dentro de una formula binaria el resultado de CUALES versiculos retorna la operacion depende de los siguientes parametros en la operación binaria en que ese encuentren estos comandos. Sin embargo SI afectan el resultado porque alteran la configuración, es decir en donde, en que texto, los siguientes parametros van a realizar la busqueda o la forma de presentar los resultados.
-
-- Ejemplos de comandos de [rango](#rangos-de-busqueda):
-
-=all =ot =nt =pa =ev +ot +nt +pa +ev +mat -mat +heb -heb -rev -act
 
 - Ejemplos de [comandos de formato](#comandos-de-formato)
 
@@ -268,63 +298,6 @@ En sintaxis de JavaScript y usando el programa disponible en npm conocido como [
 	}
 
 ## Comandos de configuracion
-
-### Rangos de busqueda
-
-Sirven para determinar en que libros de la biblia se van a hacer busquedas de [códigos Strong](#codigo-strong), [Texto](#palabra) y de [Expresiones Regulares](#expresión-regular).  Asi, estos comandos deben usarse en conjunto con busquedas de [códigos Strong](#codigo-strong), [Texto](#palabra) o de [Expresiones Regulares](#expresión-regular).
-
-Estos comandos NO pueden llevar espacios entre los simbolos (=, +, -) y las letras.
-
-Estos comandos pueden ir en mayusculas o minusculas.
-
-Estos comandos afectan el rango de busqueda para [códigos Strong](#codigo-strong), [Texto](#palabra) y [Expresiones Regulares](#expresión-regular).
-
-Estos comandos solo son ejecutables desde el campo de busqueda. No hay interfaz visible de usuario para ejecutar estos comandos. 
-
-Estos comandos tienen el siguiente formato: SimboloPalabra
-
-El formato NO lleva espacios. Simbolo va pegado a Palabra.
-
-Donde Simbolo es uno de tres: = + -
-
-Y Palabra es uno de los siguientes:
-
-1. all
-2. ot
-3. nt
-4. pa
-5. ev
-6. cualquier [abreviatura de libro](#abreviaturas-en-inglés)
-
-Ejemplos de escritura:
-
-- =all Fija el rango de busqueda a todos los posibles.
-- =ot Fija el rango de busqueda a los libros del Antiguo Testamento.
-- =nt Fija el rango de busqueda a los libros del Nuevo Testamento.
-- =pa Fija el rango de busqueda a los libros de Pablo.
-- =ev Fija el rango de busqueda a los libros de los evangelios.
-
-- +ot Añade al rango de busqueda los libros del Antiguo Testamento.
-- +nt Añade al rango de busqueda los libros del Nuevo Testamento.
-- +pa Añade al rango de busqueda los libros de Pablo.
-- +ev Añade al rango de busqueda los libros de los evangelios.
-
-- +mat Añade al rango de busqueda el libro de Mateo.
-- -mat Quita al rango de busqueda el libro de Mateo.
-- +heb Añade al rango de busqueda el libro de Hebreos.
-- -heb Quita al rango de busqueda el libro de Hebreos.
-
-Ejemplos de uso:
-
-- [=ev ; infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dev%20%3B%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
-
-- [=pa ; fuego](https://sebiblia.github.io/es/tool.html?biblang=%3Dpa%20%3B%20fuego&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
-
-- [=nt ; -mat ; infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dnt%20%3B%20-mat%20%3B%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
-
-- [=nt ; -mat ; -rev;  -luk ; -act ;  infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dnt%20%3B%20-mat%20%3B%20-rev%3B%20%20-luk%20%3B%20-act%20%3B%20%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
-
-- [=mat ; +rev; +luk ; infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dmat%20%3B%20%2Brev%3B%20%2Bluk%20%3B%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
 
 #### Comandos de formato
 
@@ -527,6 +500,65 @@ GREEK
 ψ -> y 
 ω -> w 
 ```
+
+### Rangos de busqueda
+
+Esta parte del lenguaje esta siendo **DEPRECADA** (remplazada por un mecanismo mejor).
+
+Sirven para determinar en que libros de la biblia se van a hacer busquedas de [códigos Strong](#codigo-strong), [Texto](#palabra) y de [Expresiones Regulares](#expresión-regular).  Asi, estos comandos deben usarse en conjunto con busquedas de [códigos Strong](#codigo-strong), [Texto](#palabra) o de [Expresiones Regulares](#expresión-regular).
+
+Estos comandos NO pueden llevar espacios entre los simbolos (=, +, -) y las letras.
+
+Estos comandos pueden ir en mayusculas o minusculas.
+
+Estos comandos afectan el rango de busqueda para [códigos Strong](#codigo-strong), [Texto](#palabra) y [Expresiones Regulares](#expresión-regular).
+
+Estos comandos solo son ejecutables desde el campo de busqueda. No hay interfaz visible de usuario para ejecutar estos comandos. 
+
+Estos comandos tienen el siguiente formato: SimboloPalabra
+
+El formato NO lleva espacios. Simbolo va pegado a Palabra.
+
+Donde Simbolo es uno de tres: = + -
+
+Y Palabra es uno de los siguientes:
+
+1. all
+2. ot
+3. nt
+4. pa
+5. ev
+6. cualquier [abreviatura de libro](#abreviaturas-en-inglés)
+
+Ejemplos de escritura:
+
+- =all Fija el rango de busqueda a todos los posibles.
+- =ot Fija el rango de busqueda a los libros del Antiguo Testamento.
+- =nt Fija el rango de busqueda a los libros del Nuevo Testamento.
+- =pa Fija el rango de busqueda a los libros de Pablo.
+- =ev Fija el rango de busqueda a los libros de los evangelios.
+
+- +ot Añade al rango de busqueda los libros del Antiguo Testamento.
+- +nt Añade al rango de busqueda los libros del Nuevo Testamento.
+- +pa Añade al rango de busqueda los libros de Pablo.
+- +ev Añade al rango de busqueda los libros de los evangelios.
+
+- +mat Añade al rango de busqueda el libro de Mateo.
+- -mat Quita al rango de busqueda el libro de Mateo.
+- +heb Añade al rango de busqueda el libro de Hebreos.
+- -heb Quita al rango de busqueda el libro de Hebreos.
+
+Ejemplos de uso:
+
+- [=ev ; infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dev%20%3B%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
+
+- [=pa ; fuego](https://sebiblia.github.io/es/tool.html?biblang=%3Dpa%20%3B%20fuego&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
+
+- [=nt ; -mat ; infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dnt%20%3B%20-mat%20%3B%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
+
+- [=nt ; -mat ; -rev;  -luk ; -act ;  infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dnt%20%3B%20-mat%20%3B%20-rev%3B%20%20-luk%20%3B%20-act%20%3B%20%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
+
+- [=mat ; +rev; +luk ; infier](https://sebiblia.github.io/es/tool.html?biblang=%3Dmat%20%3B%20%2Brev%3B%20%2Bluk%20%3B%20infier&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
 
 ## Ejemplo de un ciclo corto de trabajo
 

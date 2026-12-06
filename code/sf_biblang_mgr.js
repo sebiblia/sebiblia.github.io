@@ -150,10 +150,13 @@ const format_desc = "f:";
 
 const range_nams = {
 	"all":[],
+	"toda":[],
 	"ot":[],
+	"at":[],
 	"nt":[],
 	"pa":[45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57],	// paul or pablo
 	"ev":[40, 41, 42, 43],	// evangelios or evangelio (gospel)
+	"go":[40, 41, 42, 43],	// evangelios or evangelio (gospel)
 };
 
 const book_sizes = [];
@@ -176,6 +179,7 @@ function init_ranges(){
 	for(; ii <= 66; ii++){
 		rng_all.push(ii);
 	}
+	range_nams.toda = range_nams.all;
 
 	range_nams.ot = [];
 	const rng_ot = range_nams.ot;
@@ -183,6 +187,7 @@ function init_ranges(){
 	for(; ii <= 39; ii++){
 		rng_ot.push(ii);
 	}
+	range_nams.at = range_nams.ot;
 
 	range_nams.nt = [];
 	const rng_nt = range_nams.nt;
