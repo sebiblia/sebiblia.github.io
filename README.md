@@ -22,6 +22,10 @@ El centro de esta aplicación son los [codigos Strong](#explicacion-sobre-codigo
 
 Ejemplo: [G2288](https://sebiblia.github.io/es/tool.html?biblang=G2288&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
 
+Este ejemplo le despliega **TODOS** los versiculos de la biblia que tienen el código Strong G2288. Usted puede comprobar que efectivamente cada versiculo tiene el codigo Strong haciendo click sobre el texto de cada versiculo porque esta accion abre el **ANALISIS TEXTUAL** del versiculo, y en este verá en **VERDE** el codigo Strong G2288. La linea con el código en verde corresponde a la ocurrencia del vocablo en el versículo.
+
+Los **RESALTADOS en VERDE** indican **EL CUMPLIMIENTO DEL OBJETIVO** de esta aplicación: encontrar un codigo Strong (un lema de un vocablo original) en el **TEXTO ORIGINAL**. Todos los **otros resaltados** estan en otros colores (no estan en verde) e indican resultados de busquedas en **traducciones**, no en los textos originales, y por lo tanto **NO** son completamente confiables.
+
 Los codigos Strong SIEMPRE se buscan en TODA la biblia. Si son codigos griegos se buscan en el texto del Nuevo Testamento seleccionado en el campo NT o en la LXX si esta ha sido seleccionada en el campo OT. Y si son codigos Strong hebreos se buscan en el Antiguo Textamento seleccionado en el campo OT, con excepcion de la LXX puesto que esta escrita en griego.
 
 #### Explicacion sobre Codigos Strong
@@ -62,29 +66,6 @@ En el campo de busqueda tambien se pueden escribir versículos usando nombres en
 - libro.
 
 Las citas biblicas deben ir **SIN** espacios.
-
-##### Formatos especiales
-
-###### Español
-
-- at.
-- nt.
-- ev.
-- pa.
-- toda.
-
-###### Ingles
-
-- ot.
-- nt.
-- go.
-- pa.
-- all.
-
-
-Cada una corresponde a "antiguo testamento", "nuevo testamento", "evangelios", "cartas paulinas", "toda la biblia". Los formatos especiales funcionan como rangos de busqueda al usarlos con las [operaciones binarias](#operaciones-binarias). Si solo pone el formato especial, el resultado es **TODOS** los versiculos de dicho formato (lo cual dependiendo de su celular o computador puede tomar un tiempo en desplegar en pantalla). 
-
-Ejemplo normal: [ev. & jose](https://sebiblia.github.io/es/tool.html?biblang=ev.%20%26%20jose&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) Busca en todos los evangelos la palabra jose, porque toma el conjunto de versiculos de TODOS los evangelios y los intersecta con los versiculos en los que encuentra la palabra "jose" (ver las [operaciones binarias](#operaciones-binarias)).
 
 #### Nombres de libros en Inglés: 
 
@@ -137,6 +118,28 @@ Ejemplo: [2CoRintios-1](https://sebiblia.github.io/es/tool.html?biblang=2CoRinti
 En casos SIMPLES el [lenguaje BIBLANG](#lenguaje-biblang) acepta citas que NO cumplen el formato aceptado pero en general se DEBE tener en cuenta que las citas biblicas NO llevan espacios. DEBEN ir SIN espacios. Sobre todo cuando estan en medio de [operaciones binarias](#operaciones-binarias) del [lenguaje](#lenguaje-biblang).
 
 Ejemplo: [1co 4](https://sebiblia.github.io/es/tool.html?biblang=1co%204&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+#### Formatos especiales
+
+##### Español
+
+- at.
+- nt.
+- ev.
+- pa.
+- toda.
+
+##### Ingles
+
+- ot.
+- nt.
+- go.
+- pa.
+- all.
+
+Cada una corresponde a "antiguo testamento", "nuevo testamento", "evangelios", "cartas paulinas", "toda la biblia". Los formatos especiales funcionan como rangos de busqueda al usarlos junto con las [operaciones binarias](#operaciones-binarias). Si solo pone el formato especial, el resultado es **TODOS** los versiculos de dicho formato (lo cual dependiendo de su celular o computador puede tomar un tiempo en desplegar en pantalla). 
+
+Ejemplo normal: [ev. & jose](https://sebiblia.github.io/es/tool.html?biblang=ev.%20%26%20jose&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) Busca en todos los evangelos la palabra jose, porque toma el conjunto de versiculos de TODOS los evangelios y los intersecta con los versiculos en los que encuentra la palabra "jose" (ver las [operaciones binarias](#operaciones-binarias)).
 
 ###  Operaciones binarias
 
