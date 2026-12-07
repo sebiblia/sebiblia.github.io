@@ -121,54 +121,6 @@ function get_crit_cod(val_sel){
 	return null;
 }
 
-/*
-function set_ui_rx_cls(dv_butt, cls){
-	dv_butt.classList.remove("is_match_ot");
-	dv_butt.classList.remove("is_match_nt");
-	dv_butt.classList.remove("is_match_loc");
-	dv_butt.classList.add(cls);
-}
-
-function set_ui_rx_op(dv_rx_op, cod){
-	if(cod == "OT"){
-		set_ui_rx_cls(dv_rx_op, "is_match_ot");
-	}
-	if(cod == "NT"){
-		set_ui_rx_cls(dv_rx_op, "is_match_nt");
-	}
-	if(cod == "LOC"){
-		set_ui_rx_cls(dv_rx_op, "is_match_loc");
-	}
-}
-
-function set_htm_rx_in(dv_rx_in, cod){
-	dv_rx_in.rx_in_cod = cod;
-	let val = "";
-	let cls = "";
-	set_ui_rx_op(dv_rx_in, cod);
-	cls = "is_match_rx";
-	if(cod == "OT"){
-		val = document.getElementById("id_old_test").innerHTML.trim();
-	}
-	if(cod == "NT"){
-		val = document.getElementById("id_new_test").innerHTML.trim();
-	}
-	if(cod == "LOC"){
-		val = document.getElementById("id_loc_bib").innerHTML.trim();
-	}
-	let htm = `<span class="${cls}">${val}</span>`;
-	dv_rx_in.innerHTML = htm;
-}
-
-function set_ui_tra(dv_tra, cod){
-	
-	const all_rem = Object.values(gvar.tra_class);
-	dv_tra.classList.remove(...all_rem);
-	if(gvar.tra_class[cod] != null){
-		dv_tra.classList.add(gvar.tra_class[cod]);
-	}
-}*/
-
 function set_selec(dv_ret, val_sel){
 	const cod = get_crit_cod(val_sel);
 	if(cod != null){
@@ -186,10 +138,6 @@ function add_menu(dv_menus, dv_menu, ops_menu, cls_itms){
 		if(dv_menu.get_options_fn != null){
 			dv_menu.get_options_fn(all_ops);
 		}
-		/*let cls_itm = null;
-		if(dv_menu.set_cls_itm_fn != null){
-			cls_itm = dv_menu.set_cls_itm_fn;
-		}*/
 
 		const cls_men = ["is_block", "grid_menus_back", "grid_item_all_col"];
 		toggle_select_option(dv_menus, id_crit_sele, all_ops, function(dv_ret, dv_ops, val_sel, idx_sel){
@@ -210,20 +158,6 @@ function get_tgt_rx_options(all_ops){
 	return all_ops;
 }
 
-/*
-function set_rxtgt_cls_itm_ui(id_itm){
-	const dv_itm = document.getElementById(id_itm);
-	if(dv_itm == null){
-		console.error("dv_itm == null");
-		return;
-	}
-	const cod = get_crit_cod(dv_itm.innerHTML.trim());
-	if(cod != null){
-		set_ui_rx_op(dv_itm, cod);
-		dv_itm.classList.add("is_option");
-	}
-}*/
-
 function set_tra_cls_itm_ui(id_itm){
 	const dv_itm = document.getElementById(id_itm);
 	if(dv_itm == null){
@@ -231,33 +165,8 @@ function set_tra_cls_itm_ui(id_itm){
 	}
 	const cod = get_crit_cod(dv_itm.innerHTML.trim());
 	if(cod != null){
-		//set_ui_tra(dv_itm, cod);
 		dv_itm.classList.add("is_option");
 	}
-}
-
-function update_ot_ui(dv_ret, cod){
-	/*
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
-	if(dv_rx_tgt.rx_in_cod == "OT"){
-		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	}*/
-}
-
-function update_nt_ui(dv_ret, cod){
-	/*
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
-	if(dv_rx_tgt.rx_in_cod == "NT"){
-		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	}*/
-}
-
-function update_loc_ui(dv_ret, cod){
-	/*
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
-	dv_rx_tgt.rx_in_cod = "LOC";
-	set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	*/
 }
 
 function go_home_sebib(){
@@ -280,33 +189,16 @@ function init_menus(){
 	
 	const dv_old_tes = document.getElementById("id_old_test");
 	dv_old_tes.classList.add("is_match_ot");
-	//dv_old_tes.update_ui_fn = update_ot_ui;
 	add_menu(dv_menus, dv_old_tes, gvar.old_crit_txt, ["is_option", "is_match_ot"]);
 
 	const dv_new_tes = document.getElementById("id_new_test");
 	dv_new_tes.classList.add("is_match_nt");
-	//dv_new_tes.update_ui_fn = update_nt_ui;
 	add_menu(dv_menus, dv_new_tes, gvar.new_crit_txt, ["is_option", "is_match_nt"]);
 
 	const dv_loc_bib = document.getElementById("id_loc_bib");
 	dv_loc_bib.classList.add("is_match_loc");
-	//dv_loc_bib.update_ui_fn = update_loc_ui;
 	add_menu(dv_menus, dv_loc_bib, gvar.loc_bible, ["is_option", "is_match_loc"]);
 
-	/*
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
-	dv_rx_tgt.get_options_fn = get_tgt_rx_options;
-	dv_rx_tgt.update_ui_fn = set_htm_rx_in;
-	dv_rx_tgt.rx_in_cod = "LOC";
-	dv_rx_tgt.set_cls_itm_fn = set_rxtgt_cls_itm_ui;
-
-	dv_rx_tgt.classList.add("in_center");
-	add_menu(dv_menus, dv_rx_tgt, gvar.tgt_rx, get_tgt_rx_options);
-	set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-
-	const dv_tra_txt = document.createElement("div");
-	dv_rx_tgt.after(dv_tra_txt);
-	*/
 	const dv_tra_txt = document.createElement("div");
 	dv_loc_bib.after(dv_tra_txt);
 
@@ -433,12 +325,6 @@ function set_ui_conf(conf){
 	if(conf.curr_LOC != null){
 		dv_loc_bib.innerHTML = conf.curr_LOC;
 	}
-	/*
-	const dv_rx_tgt = document.getElementById("id_rx_tgt");
-	if(conf.regex_input != null){
-		dv_rx_tgt.rx_in_cod = conf.regex_input.toUpperCase();
-		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-	}*/
 	const dv_expr = document.getElementById(id_expression);
 	if(conf.expr != null){
 		dv_expr.value = conf.expr;
@@ -503,11 +389,6 @@ async function do_select(prv_conf){
 function init_handlers(){
 	const dv_verses = document.getElementById("id_verses");
 	//dv_verses.classList.add("contain_scroll");
-	/*
-	dv_verses.addEventListener('wheel', function(ev) {
-		ev.stopPropagation();
-	});
-	*/
 	
 	window.addEventListener('popstate', pop_history_handler);
 	window.addEventListener('mousedown', (ev1) => {
@@ -882,11 +763,6 @@ export async function fill_verses(bl_obj){
 		dv_new_tes.innerHTML = newt;
 		const dv_loc_bib = document.getElementById("id_loc_bib");
 		dv_loc_bib.innerHTML = loc_bib;	
-		/*
-		const dv_rx_tgt = document.getElementById("id_rx_tgt");
-		dv_rx_tgt.rx_in_cod = rxi_val;
-		set_htm_rx_in(dv_rx_tgt, dv_rx_tgt.rx_in_cod);
-		*/
 	}
 	
 	let bib_ot = gvar.biblang.curr_LOC;
@@ -1723,19 +1599,15 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 	return dv_togg;
 }
 
+/*
 function cmp_ocurrence(oc1, oc2){
-	/*{
-			lng: rr[0].length,
-			idx: rr.index,
-	}
-		*/
 	const dd = (oc1.idx - oc2.idx);
 	if(dd != 0){ return dd; }
 	
 	const l1 = oc1.lng;
 	const l2 = oc2.lng;
 	return (l2 - l1);
-}
+}*/
 
 function insert_tag(htm, pos, tag){
 	if(pos < htm.lpos){
@@ -1753,7 +1625,7 @@ function insert_tag(htm, pos, tag){
 
 function insert_all_tags(vs_txt, vs_ocu, cls, bibobj){
 	const bk_num = bibobj.book;
-	const socu = vs_ocu.sort(cmp_ocurrence);
+	//const sorted_ocu = vs_ocu.sort(cmp_ocurrence);
 
 	const ini_tag = `<span class="${cls}">`;
 	const ini_ot = `<span class="is_match_ot">`;
@@ -1809,21 +1681,6 @@ function set_css_matches(vs_txt, bibobj, bl_obj){
 	if(DEBUG_SET_CSS){
 		console.log(`set_css_matches. vs_txt=${vs_txt}`);
 	}
-	/*
-	if(bl_obj.all_ocu == null){	return vs_txt; }
-	if(bibobj.bible == null){ return vs_txt; }
-	let bib = bibobj.bible;
-	
-	if(bl_obj.all_ocu[bib] == null){ 
-		bib += "i";
-		if(bl_obj.all_ocu[bib] == null){ return vs_txt; }
-	}
-	
-	const vs_id = bibobj.ocus_vs_id;
-	if(bl_obj.all_ocu[bib][vs_id] == null){ return vs_txt; }
-	
-	const vs_ocu = bl_obj.all_ocu[bib][vs_id];
-	*/
 	const vs_ocu = get_bibobj_ocus(bibobj, bl_obj);
 	if(vs_ocu == null){
 		return vs_txt;
@@ -3283,28 +3140,4 @@ function get_case_def_obj(obj_def){
 		vidx = obj_def.tdnt;
 	}
 	return {dic:vdic, def:vdef, ent:vent, idx:vidx};
-}
-
-function fill_vstxt_ocus(bibobj, bl_obj){
-	const vs_ocu = get_bibobj_ocus(bibobj, bl_obj);
-	if(vs_ocu == null){ return; }
-
-	const vstxt = bibobj.vstxt;
-	if(vstxt == null){ return; }
-
-	bibobj.vstxt_ocus = {};
-	const comm_ocu = bibobj.vstxt_ocus;
-
-	let ii = 0;
-	for(; ii < vs_ocu.length; ii++){
-		const ocu = vs_ocu[ii];
-		if(ocu.lng < 1){ continue; }
-		//const str =
-	}
-
-	/*
-	const rx_str = trx.substring(1);
-	const rxo = new RegExp(rx_str, "g");
-	const vs_ocu = get_txt_matches(itm_txt, rxo);
-	*/
 }
