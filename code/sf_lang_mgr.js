@@ -481,6 +481,7 @@ const bib_lang = {
 	WEB: "en",
 };
 
+/*
 const tra_class = {
 	"uKJV": "is_uKJV_tra",
 	"uRVA": "is_uRVA_tra",
@@ -490,7 +491,7 @@ const tra_class = {
 	"Sen": "is_stg_en_tra",
 	"Ses": "is_stg_es_tra",
 	"SBIB": "is_stg_loc_tra",
-};
+};*/
 
 const lang_occus = {
 	en: "oKJV",
@@ -575,7 +576,7 @@ function init_common(){
 	gvar.num2book_en = num2book_en;
 	gvar.biblehub_abbr = biblehub_abbr;
 	gvar.bib_lang = bib_lang;
-	gvar.tra_class = tra_class;
+	//gvar.tra_class = tra_class;
 	gvar.tra_txt = tra_txt;
 	gvar.lang_occus = lang_occus;
 	gvar.lang_utra = lang_utra;

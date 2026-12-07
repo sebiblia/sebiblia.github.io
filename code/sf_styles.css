@@ -619,6 +619,15 @@ a.exam_ref:hover {
 	border: 2px solid #767600;
 }
 
+.is_cand_scod {
+	font-weight: bold;
+	font-size:1.3em;
+	color: #767600;
+	background-color: #ffffff;
+	border: 4px solid #767600;
+}
+
+/*
 .is_uKJV_tra {
 	background-color: #767600;
 }
@@ -646,6 +655,7 @@ a.exam_ref:hover {
 .is_stg_loc_tra {
 	background-color: #767600;
 }
+*/
 
 .is_verse_oper {
 	display: inline-block;

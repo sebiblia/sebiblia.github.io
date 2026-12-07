@@ -30,6 +30,7 @@ const DEBUG_FORMAT = false;
 const DEBUG_MOUSE = false;
 const DEBUG_HISTORY = false;
 const DEBUG_SET_CSS = false;
+const DEBUG_TXTA_STGS = true;
 
 const WITH_AUX_BUTTON = false;
 
@@ -1329,6 +1330,8 @@ async function toggle_text_analysis(dv_txt, bibobj, bl_obj){
 	dv_ana.dv_txt = dv_txt;
 	dv_ana.bibobj = bibobj;
 	dv_ana.bl_obj = bl_obj;
+
+	fill_LOCx_scods(bibobj, bl_obj);
 	
 	refresh_text_analysis();
 }
@@ -1364,6 +1367,9 @@ function add_text_analysis_word(dv_ana, bibobj, tok, is_added){
 	if(! tok.comm && ! is_added && (bib_cri != "LXX")){
 		bib_cri = "BH";
 		is_deleted = true;
+	}
+	if((bibobj.LOCX_scods != null) && (bibobj.LOCX_scods[tok.sco])){
+		tok.is_cand_scod = true;
 	}
 	
 	const t1 = add_tok_item(dv_ana, 1, cri, is_added, is_deleted);
@@ -1476,10 +1482,15 @@ function add_tok_tra(dv_ana, tok){
 	const dv_itm = document.createElement("div");
 	dv_itm.classList.add("txt_ana_item");
 	if(tok.dict != null){
+		dv_itm.classList.add("is_match_dic");
+		/*
 		const cls = gvar.tra_class[tok.dict];
 		if(cls != null){
 			dv_itm.classList.add(cls);
-		}
+		}*/
+	}
+	if(tok.is_cand_scod){
+		dv_itm.classList.add("is_cand_scod");
 	}
 	dv_itm.style.gridColumnStart = "auto";
 	dv_itm.style.gridColumnEnd = "auto";
@@ -3142,3 +3153,41 @@ function get_case_def_obj(obj_def){
 	}
 	return {dic:vdic, def:vdef, ent:vent, idx:vidx};
 }
+
+function fill_LOCx_scods(bibobj, bl_obj){
+	if(! gvar.is_strong_bib[bibobj.bible]){ return {}; }
+
+	const vs_ocu = get_bibobj_ocus(bibobj, bl_obj);
+	if(vs_ocu == null){ return {}; }
+	if(bibobj == null){ return {}; }
+	if(bibobj.vtxt == null){ return {}; }
+	const bk_num = bibobj.book;
+
+	//const tg_scod_str = `<${scod}${CLOSING_STRONG_CHAR}>`;
+	//const rxstr = `\\[\\((G|H)[0-9]*\\)${CLOSING_STRONG_CHAR}\\]`;
+	const rxstr = `\\[(G|H)([0-9]*)${CLOSING_STRONG_CHAR}\\]`;
+	const rxo = new RegExp(rxstr);
+
+	const all_stg = {};
+	let ii = 0;
+	for(; ii < vs_ocu.length; ii++){
+		const ocu = vs_ocu[ii];
+		if(ocu.lng < 1){ continue; }
+		if(ocu.is_stg){ continue; }
+		const end_pos = ocu.idx + ocu.lng;
+		const rest_txt = bibobj.vtxt.substring(end_pos);
+		const matches = rest_txt.match(rxo);
+		if(matches){
+			const val = matches[1] + matches[2];
+			all_stg[val] = true;
+		}
+	}
+
+	bibobj.LOCX_scods = all_stg;
+	if(DEBUG_TXTA_STGS){
+		console.log(all_stg);
+	}
+	return all_stg;
+}
+
+
