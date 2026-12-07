@@ -13,7 +13,7 @@ const DEBUG_FILL_BIBOBJ = false;
 const DEBUG_VSTXT = false;
 const DEBUG_GET_SDEF = false;
 
-export const CLOSING_STRONG = '_>'; 	// to avoid html conflicts H1 ... H6 headers
+export const CLOSING_STRONG_CHAR = '_'; 	// to avoid html conflicts H1 ... H6 headers
 
 const GREEK_PREFIX = "G";
 const MAX_HEBREW_SCOD = 8675;
@@ -816,6 +816,9 @@ export async function get_bible_verse(bib_cod, book, chapter, verse){
 		await import_bible(bib_cod);
 	
 		let vtxt = gvar.full_bible[bib_cod][book][chapter][verse];
+		if(gvar.is_strong_bib[bib_cod]){
+			vtxt = vtxt.replace(/\]/g, `${CLOSING_STRONG_CHAR}]`);
+		}
 		return vtxt;
 	} catch (err) {
 		console.error("FAILED get_bible_verse " + bib_cod + " " + book + "." + chapter + ":" + verse);
@@ -870,16 +873,16 @@ export function fill_bibobj_cit_and_ref(bibobj){
 	bibobj.vcit = get_citation(bibobj);
 }
 
-export function calc_vstxt(vtxt){
+export function calc_vstxt_off(vtxt){
 	let vstxt = vtxt.replace(/\[/g, '<');
-	vstxt = vstxt.replace(/\]/g, CLOSING_STRONG);
+	vstxt = vstxt.replace(/\]/g, `>`);  // CLOSING_STRONG_CHAR already in vtxt from get_bible_verse
 	return vstxt;
 }
 
 function calc_bibobj_vstxt(bibobj){
 	let vtxt = bibobj.vtxt;
 	if((vtxt != null) && gvar.is_strong_bib[bibobj.bible]){
-		let vstxt = calc_vstxt(vtxt);
+		let vstxt = calc_vstxt_off(vtxt);
 		bibobj.vstxt = vstxt;
 		if(DEBUG_VSTXT){
 			console.log(`calc_bibobj_vstxt. vstxt=${vstxt}`);

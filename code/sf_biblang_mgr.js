@@ -3,7 +3,7 @@
 import { isArgumentsArray, ExpressionParser } from './sf_expression_parser.js'
 import { gvar, } from './sf_search_mgr.js';
 import { bib_chapter_sizes, } from './sf_bib_chapter_sizes.js';
-import { get_bible_verse, get_scode_verses, dbg_log_all_loaded_files, calc_vstxt, import_crono_bib, } from './sf_bible_mgr.js';
+import { get_bible_verse, get_scode_verses, dbg_log_all_loaded_files, calc_vstxt_off, import_crono_bib, } from './sf_bible_mgr.js';
 import { distance, closest,  } from './sf_word_dist.js';
 
 const DEBUG_MATCHES = false;
@@ -1492,7 +1492,7 @@ async function verse_matches(bib, vii, rxo){
 		return [];
 	}
 	if(gvar.is_strong_bib[bib]){
-		vtxt = calc_vstxt(vtxt);
+		vtxt = calc_vstxt_off(vtxt);
 	}
 	//console.log(vtxt);
 	

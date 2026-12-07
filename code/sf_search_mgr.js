@@ -6,7 +6,7 @@ import { get_new_dv_under, scroll_to_top, toggle_select_option, get_opt_id,
 
 import { verse_to_min_greek, verse_to_may_greek, verse_to_hebrew, get_text_analysis, make_strong_ref, get_scode_def, get_citation, 
 	get_scode_mutus, get_scode_roots, get_next_scode, get_prev_scode, fill_bibobj_vtxt, fill_bibobj_cit_and_ref, local_scod_bibles, 
-	get_verse_refs, get_socu_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG, get_scode_full_def,
+	get_verse_refs, get_socu_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def,
 } from './sf_bible_mgr.js';
 
 import { init_lang, } from './sf_lang_mgr.js';
@@ -2386,7 +2386,8 @@ async function calc_vtxt_next_presentation(bibobj, bl_obj){
 			console.log(`calc_vtxt_next_presentation. \n\t bibobj.vstxt=${bibobj.vstxt} \n\t  vtxt=${vtxt} `);
 		}
 		const is_not_loc = ((orig_pre != pLOC) && (! is_LOC) && (! is_LOCx));
-		if(is_orig_pre || is_not_loc){
+		//if(is_orig_pre || is_not_loc){
+		if(is_orig_pre || is_LOCx || is_not_loc){
 			if(bibobj.dbg_calc_nxt_pre){
 				console.log(`calc_vtxt_next_presentation. doing set_css_matches in vtxt=${vtxt}`);
 			}
@@ -2488,8 +2489,8 @@ function add_scod_ocus(scod, bibobj, bl_obj){
 	
 	const vs_id = bibobj.ocus_vs_id;
 	
-	const tg_scod_str = `<${scod}${CLOSING_STRONG}`;
-	const rxstr = `<(G|H)[0-9]*${CLOSING_STRONG}`;
+	const tg_scod_str = `<${scod}${CLOSING_STRONG_CHAR}>`;
+	const rxstr = `<(G|H)[0-9]*${CLOSING_STRONG_CHAR}>`;
 	const rxo = new RegExp(rxstr, "g");
 	let prv_beg = 0;
 	const all_mocu = [];
