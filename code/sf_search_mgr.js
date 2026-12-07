@@ -29,6 +29,7 @@ const DEBUG_PERSISTANCE = false;
 const DEBUG_FORMAT = false;
 const DEBUG_MOUSE = false;
 const DEBUG_HISTORY = false;
+const DEBUG_SET_CSS = false;
 
 const WITH_AUX_BUTTON = false;
 
@@ -614,7 +615,7 @@ function get_conversion_func(){
 	}
 }
 
-export function verse_cod2obj(vrs_cod){
+export function vid_to_bibobj(vrs_cod){
 	const cod_ver = vrs_cod.split(':');
 	const id_ver = cod_ver.join('_');
 	const bibobj = {};
@@ -943,7 +944,7 @@ export async function fill_verses(bl_obj){
 	let ii = 0;
 	for(ii = 0; ii < all_vrs.length; ii++){
 		const cod_vr = all_vrs[ii];
-		const bibobj = verse_cod2obj(cod_vr);
+		const bibobj = vid_to_bibobj(cod_vr);
 		all_bibobj.push(bibobj);
 		
 		let dv_ver = null;
@@ -1460,10 +1461,12 @@ function turn_off_prv_tok_items(bibobj){
 	if(bibobj.prv_tok_t3 != null){
 		const cls_on_t3 = "is_sel_scod";
 		bibobj.prv_tok_t3.classList.remove(cls_on_t3);
+		bibobj.prv_tok_t3 = null;
 	}
 	if(bibobj.prv_tok_t5 != null){
 		const cls_on_t5 = "is_sel_scod";
 		bibobj.prv_tok_t5.classList.remove(cls_on_t5);
+		bibobj.prv_tok_t5 = null;
 	}
 }
 
@@ -1518,34 +1521,25 @@ function add_text_analysis_word(dv_ana, bibobj, tok, is_added){
 	t3.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		const dv_togg = toggle_scod_menu(t5, bibobj, tok);
-		/*if(dv_togg != null){
-			turn_on_scod(bibobj, tok);
-			t3.classList.add("is_sel_scod");
-			dv_togg.when_remove_fn = () => {
-				set_orig_txt(bibobj);
-				t3.classList.remove("is_sel_scod");
-			};
-		}*/
 		turn_off_prv_tok_items(bibobj);
-		if(dv_togg == null){
-			set_orig_txt(bibobj);
-			t3.classList.remove(cls_on_t3);
-		}
 		const cls_on_t3 = "is_sel_scod";
 		const is_on = t3.classList.contains(cls_on_t3);
-		if(is_on){
-			set_orig_txt(bibobj);
-			t3.classList.remove(cls_on_t3);
-		} else {
+		if(! is_on && (dv_togg != null)){
 			turn_on_scod(bibobj, tok);
 			t3.classList.add(cls_on_t3);
 			bibobj.prv_tok_t3 = t3;
+		} else {
+			set_orig_txt(bibobj);
+			t3.classList.remove(cls_on_t3);
+			bibobj.prv_tok_t3 = null;
 		}
 	});
 
 	t5.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
-		turn_off_prv_tok_items(bibobj);
+		if(t5 != bibobj.prv_tok_t5){
+			turn_off_prv_tok_items(bibobj);
+		}
 		const cls_on_t5 = "is_sel_scod";
 		const is_on = t5.classList.contains(cls_on_t5);
 		if(is_on){
@@ -1793,13 +1787,33 @@ function insert_all_tags(vs_txt, vs_ocu, cls, bibobj){
 	return htm;
 }
 
+function get_bibobj_ocus(bibobj, bl_obj){
+	if(bl_obj.all_ocu == null){	return null; }
+	if(bibobj.bible == null){ return null; }
+	let bib = bibobj.bible;
+
+	if(bl_obj.all_ocu[bib] == null){
+		bib += "i";
+		if(bl_obj.all_ocu[bib] == null){ return null; }
+	}
+
+	const vs_id = bibobj.ocus_vs_id;
+	if(bl_obj.all_ocu[bib][vs_id] == null){ return null; }
+
+	const vs_ocu = bl_obj.all_ocu[bib][vs_id];
+	return vs_ocu;
+}
+
 function set_css_matches(vs_txt, bibobj, bl_obj){
 	if(vs_txt == null){	return vs_txt; }
+	if(DEBUG_SET_CSS){
+		console.log(`set_css_matches. vs_txt=${vs_txt}`);
+	}
+	/*
 	if(bl_obj.all_ocu == null){	return vs_txt; }
 	if(bibobj.bible == null){ return vs_txt; }
 	let bib = bibobj.bible;
 	
-	const cls = "is_match_rx";
 	if(bl_obj.all_ocu[bib] == null){ 
 		bib += "i";
 		if(bl_obj.all_ocu[bib] == null){ return vs_txt; }
@@ -1809,7 +1823,13 @@ function set_css_matches(vs_txt, bibobj, bl_obj){
 	if(bl_obj.all_ocu[bib][vs_id] == null){ return vs_txt; }
 	
 	const vs_ocu = bl_obj.all_ocu[bib][vs_id];
-	
+	*/
+	const vs_ocu = get_bibobj_ocus(bibobj, bl_obj);
+	if(vs_ocu == null){
+		return vs_txt;
+	}
+
+	const cls = "is_match_rx";
 	const htm = insert_all_tags(vs_txt, vs_ocu, cls, bibobj);
 	return htm.txt;	
 }
@@ -3263,4 +3283,28 @@ function get_case_def_obj(obj_def){
 		vidx = obj_def.tdnt;
 	}
 	return {dic:vdic, def:vdef, ent:vent, idx:vidx};
+}
+
+function fill_vstxt_ocus(bibobj, bl_obj){
+	const vs_ocu = get_bibobj_ocus(bibobj, bl_obj);
+	if(vs_ocu == null){ return; }
+
+	const vstxt = bibobj.vstxt;
+	if(vstxt == null){ return; }
+
+	bibobj.vstxt_ocus = {};
+	const comm_ocu = bibobj.vstxt_ocus;
+
+	let ii = 0;
+	for(; ii < vs_ocu.length; ii++){
+		const ocu = vs_ocu[ii];
+		if(ocu.lng < 1){ continue; }
+		//const str =
+	}
+
+	/*
+	const rx_str = trx.substring(1);
+	const rxo = new RegExp(rx_str, "g");
+	const vs_ocu = get_txt_matches(itm_txt, rxo);
+	*/
 }

@@ -4,7 +4,7 @@ import * as filesys from "node:fs";
 import { init_biblang, eval_biblang_command, get_txt_matches, verse_disp,  
 	conf_to_mini, mini_to_conf, encode_mini, decode_mini, 
 } from './sf_biblang_mgr.js'
-import { gvar, fill_verses, verse_cod2obj, fill_strong_parts, } from './sf_search_mgr.js';
+import { gvar, fill_verses, vid_to_bibobj, fill_strong_parts, } from './sf_search_mgr.js';
 import { init_lang, } from './sf_lang_mgr.js';
 import { diffSequence } from './sf_diff_sequence.js';
 import { distance, closest,  } from './sf_word_dist.js';
@@ -445,7 +445,7 @@ async function main_test_verses(){
 	for(ii = 0; ii < all_vrs.length; ii++){
 		const cod_vr = all_vrs[ii];
 		
-		const bibobj1 = verse_cod2obj(cod_vr);
+		const bibobj1 = vid_to_bibobj(cod_vr);
 		bibobj1.bible = bib_1;
 		
 		await fill_dat_bibobj(bibobj1);
