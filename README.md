@@ -18,15 +18,19 @@ Los criterios básicos de seleccion de conjuntos de versiculos son los siguiente
 
 ###  Codigo Strong
 
-El centro de esta aplicación son los [codigos Strong](#explicacion-sobre-codigos-strong) asi que simplemente escribiendo un [codigo Strong](#explicacion-sobre-codigos-strong) en el campo de busqueda y dando Enter o haciendo click en ENCUENTRA se busca en TODA la biblia dicho codigo Strong.
+El centro de esta aplicación son los [codigos Strong](#explicacion-sobre-codigos-strong) asi que simplemente escribiendo un [codigo Strong](#explicacion-sobre-codigos-strong) en el campo de busqueda y dando Enter o haciendo click en ENCUENTRA se busca en **TODA** la biblia dicho codigo Strong y los versiculos que lo contienen son desplegados en la traduccion seleccionada.
 
 Ejemplo: [G2288](https://sebiblia.github.io/es/tool.html?biblang=G2288&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
 
-Este ejemplo le despliega **TODOS** los versiculos de la biblia que tienen el código Strong G2288. Usted puede comprobar que efectivamente cada versiculo tiene el codigo Strong haciendo click sobre el texto de cada versiculo porque esta accion abre el **ANALISIS TEXTUAL** del versiculo, y en este verá en **VERDE** el codigo Strong G2288. La linea con el código en verde corresponde a la ocurrencia del vocablo en el versículo.
+Este ejemplo (dele click al link para verlo en accion) le despliega **TODOS** los versiculos del texto griego BYZ (tradicion Bizantina) la biblia que tienen el código Strong G2288 (un codigo Strong griego). Usted puede comprobar que efectivamente cada versiculo tiene el codigo Strong haciendo click sobre el texto de cada versiculo porque esta accion abre el **ANALISIS TEXTUAL** del versiculo, y en este verá en **VERDE** el codigo Strong G2288. La linea con el código en verde corresponde a la ocurrencia del vocablo en el versículo en el texto griego de tradicion Bizantina.
 
-Los **RESALTADOS en VERDE** indican **EL CUMPLIMIENTO DEL OBJETIVO** de esta aplicación: encontrar un codigo Strong (un lema de un vocablo original) en el **TEXTO ORIGINAL**. Todos los **otros resaltados** estan en otros colores (no estan en verde) e indican resultados de busquedas en **traducciones**, no en los textos originales, y por lo tanto **NO** son completamente confiables.
+Los codigos Strong encontrados en el texto original son **RESALTADOS en VERDE** dentro del analisis textual del versiculo que se abre haciendo click sobre el texto del versiculo.
 
-Los codigos Strong SIEMPRE se buscan en TODA la biblia. Si son codigos griegos se buscan en el texto del Nuevo Testamento seleccionado en el campo NT o en la LXX si esta ha sido seleccionada en el campo OT. Y si son codigos Strong hebreos se buscan en el Antiguo Textamento seleccionado en el campo OT, con excepcion de la LXX puesto que esta escrita en griego.
+Encontrar un codigo Strong (un lema de un vocablo original) en el **TEXTO ORIGINAL** y desplegarlo en el idioma **TRADUCIDO** es el **PRINCIPAL OBJETIVO** de esta aplicación. Esto permite hacer el analisis lexico de cualquier vocablo de los idiomas originales, leyendo comodamente en el idioma traducido.
+
+Por supuesto, normalmente NO se empieza conociendo el codigo Strong que se quiere buscar. Normalmente se comienza por buscar un [versiculo(s)](#citas-biblicas) o una [palabra](#palabra) y **ESCOGER** que codigo Strong se quiere buscar. Para esto ni siquiera se necesita memorizar el codigo Strong, ni reescribirlo en el campo de busqueda, porque se le puede dar click al texto de cualquier versiculo para abrir el analisis textual del versiculo, luego se puede hacer click sobre cualquier codigo Strong del analisis textual, yfinalmente darle click a "encuentra" para repetir el ciclo. De esta manera se puede navegar de codigo Strong en codigo Strong sin necesidad de memorizar ninguno.
+
+Los codigos Strong SIEMPRE se buscan en **TODA** la biblia. Si son codigos griegos se buscan en el texto del Nuevo Testamento seleccionado en el campo NT o en la LXX si esta ha sido seleccionada en el campo OT. Y si son codigos Strong hebreos se buscan en el Antiguo Textamento seleccionado en el campo OT, con excepcion de la LXX puesto que esta escrita en griego.
 
 #### Explicacion sobre Codigos Strong
 
@@ -54,7 +58,7 @@ Ejemplo: [muerte](https://sebiblia.github.io/es/tool.html?biblang=%3Dmat%20%3B%2
 
 Lo mas normal es buscar palabras en el texto traducido, ya sea Español o Inglés, puesto que se asume que el usuario no habla los idiomas originales, pero la aplicación también permite hacer busquedas de TEXTO (no solo codigos Strong) sobre los textos en los idiomas originales. Para pode hacer este tipo de busquedas facilmente usa una tabla de [trans-deletreo](#trans-deletreo) y poder escribir la palabra hebrea o griega (o parte de ellas) con letras del idioma traducido ([caracteres ASCII](https://es.wikipedia.org/wiki/ASCII)).
 
-###  Citas bíblicas
+###  Citas biblicas
 
 En el campo de busqueda tambien se pueden escribir versículos usando nombres en Inglés, Español o abreviaturas en inglés. Los nombres pueden ir con o sin tildes. También pueden ir en mayusculas o en minusculas o mixto.
 
@@ -67,28 +71,28 @@ En el campo de busqueda tambien se pueden escribir versículos usando nombres en
 
 Las citas biblicas deben ir **SIN** espacios.
 
+#### Nombres de libros en Español:
+
+génesis, éxodo, levítico, números, deuteronomio, josué, jueces, rut, 1_samuel, 2_samuel, 1_reyes, 2_reyes, 1_crónicas, 2_crónicas, esdras, nehemías, ester, job, salmos, proverbios, eclesiastés, cantares, isaías, jeremías, lamentaciones, ezequiel, daniel, oseas, joel, amós, abdías, jonás, miqueas, nahúm, habacuc, sofonías, hageo, zacarías, malaquías, mateo, marcos, lucas, juan, hechos, romanos, 1_corintios, 2_corintios, gálatas, efesios, filipenses, colosenses, 1_tesalonicenses, 2_tesalonicenses, 1_timoteo, 2_timoteo, tito, filemón, hebreos, santiago, 1_pedro, 2_pedro, 1_juan, 2_juan, 3_juan, judas, apocalipsis,
+
 #### Nombres de libros en Inglés: 
 
 genesis, exodus, leviticus,	numbers, deuteronomy, joshua, judges, ruth, 1_samuel, 2_samuel, 1_kings, 2_kings, 1_chronicles, 2_chronicles, ezra, nehemiah, esther, job, psalms, proverbs, ecclesiastes, songs, isaiah, jeremiah, lamentations, ezekiel, daniel, hosea, joel, amos, obadiah,
 jonah, micah, nahum, habakkuk, zephaniah, haggai, zechariah, malachi, matthew, mark, luke, john, acts, romans, 1_corinthians, 2_corinthians, galatians, ephesians, philippians, colossians, 1_thessalonians, 2_thessalonians, 1_timothy, 2_timothy, titus, philemon, hebrews, james, 1_peter, 2_peter, 1_john, 2_john, 3_john, jude, revelation,
 
-#### Nombres de libros en Español:
+#### Abreviaturas en español:
 
-génesis, éxodo, levítico, números, deuteronomio, josué, jueces, rut, 1_samuel, 2_samuel, 1_reyes, 2_reyes, 1_crónicas, 2_crónicas, esdras, nehemías, ester, job, salmos, proverbios, eclesiastés, cantares, isaías, jeremías, lamentaciones, ezequiel, daniel, oseas, joel, amós, abdías, jonás, miqueas, nahúm, habacuc, sofonías, hageo, zacarías, malaquías, mateo, marcos, lucas, juan, hechos, romanos, 1_corintios, 2_corintios, gálatas, efesios, filipenses, colosenses, 1_tesalonicenses, 2_tesalonicenses, 1_timoteo, 2_timoteo, tito, filemón, hebreos, santiago, 1_pedro, 2_pedro, 1_juan, 2_juan, 3_juan, judas, apocalipsis,
+gen, exo, lev, num, deu, jos, jue, rut, 1sa, 2sa, 1re, 2re, 1cr, 2cr, esd, neh, est, job, sal, pro, ecl, can, isa, jer, lam, eze, dan, ose, joe, amo, abd, jon, miq, nah, hab, sof, hag, zac, mal, mat, mar, luc, jua, hch, rom, 1co, 2co, gal, efe, fil, col, 1te, 2te, 1ti, 2ti, tit, flm, heb, stg, 1pe, 2pe, 1ju, 2ju, 3ju, jud, apo, 
 
 #### Abreviaturas en ingles:
 
 gen, exo, lev, num, deu, jos, jdg, rth, 1sa, 2sa, 1ki, 2ki, 1ch, 2ch, ezr, neh, est, job, psa, pro, ecc, sng, isa, jer, lam, eze, dan, hos, joe, amo, oba, jon, mic, nah, hab, zep, hag, zec, mal, mat, mar, luk, jhn, act, rom, 1co, 2co, gal, eph, phl, col, 1th, 2th, 1ti, 2ti, tit, phm, heb, jas, 1pe, 2pe, 1jo, 2jo, 3jo, jde, rev,
 
-#### Abreviaturas en español:
-
-gen, exo, lev, num, deu, jos, jue, rut, 1sa, 2sa, 1re, 2re, 1cr, 2cr, esd, neh, est, job, sal, pro, ecl, can, isa, jer, lam, eze, dan, ose, joe, amo, abd, jon, miq, nah, hab, sof, hag, zac, mal, mat, mar, luc, jua, hch, rom, 1co, 2co, gal, efe, fil, col, 1te, 2te, 1ti, 2ti, tit, flm, heb, stg, 1pe, 2pe, 1ju, 2ju, 3ju, jud, apo, 
-
 #### Ejemplos de citas biblicas
 
 Los nombres completos con mas de tres letras, NO las abreviaturas, pueden tener hasta 2 letras mal y la aplicación aproximara al nombre mas cercano.
 
-Las citas NO DEBEN tener espacios. DEBEN ir SIN espacios. Con uno de los siguientes formatos:
+Las citas NO DEBEN tener espacios. DEBEN ir SIN espacios. Con uno de los siguientes formatos (dele click a los links para verlos en acción):
 
 
 - nombre_libro.capítulo
@@ -169,6 +173,42 @@ La [condición de busqueda](#interfaz-basica) también permite [expresiones regu
 
 Ejemplo: [/dijo.$/](https://sebiblia.github.io/es/tool.html?biblang=%2Fdijo.%24%2F&conf=O%24WLC%7CN%24BYZ%7CL%24RVA%7Co%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev)
 
+###  Complementos de analisis.
+
+Casi todo texto desplegado es una ayuda de analisis a la cual se le puede dar click para obtener un menu o ejecutar algun tipo de analisis.
+
+Este manual no cubre todo lo que se puede hacer con la aplicacion. Haga click sobre casi cualquier texto y vera que hay varias ayudas para no tener que escribir sobre el campo de busqueda. De esta manera la aplicacion se vuelve un buscador/navegador de la biblia en sus idiomas originales pero desplegando todo en el idioma traducido, siempre con la opcion de ver el idioma original en varias formas tambien haciendo solo un click.
+
+###  Discrepancias.
+
+Los versiculos desplegados para una busqueda dependen de la formula del [lenguaje BIBLANG](#lenguaje-biblang) de busquedas que se use. Esto puede mostrar diferentes resultados para busquedas similares. 
+
+El objetivo **PRINCIPAL** de esta applicacion buscar en los idiomas originales usando [**codigos Strong**](#codigo-strong), pero para que una persona que no los conoce pueda usarla se apoya en **TRADUCCIONES**. Y para poder hacerlo de manera mas efectiva, esta aplicacion tambien usa traducciones enriquecidas con codigos Strong (ie. RVAs, KJVs). Pero estas traducciones enriquecidas **NO** necesariamente coinciden con los **ORIGINALES** en los codigos Strong. Hay **errores dichas traducciones**. 
+
+Asi, si usted hace busquedas de [palabras](#palabra), [citas biblicas][#citas-biblicas] o [expresiones regulares](#expresión-regular), estas se realizan sobre traducciones. Traducciones que NO siempre coinciden con los originales. Justamente de eso se trata toda esta aplicacion. Tratar de buscar siempre sobre los originales usando [**codigos Strong**](#codigo-strong).
+
+Las busquedas en los **RIGINALES** solo ocurren cuando se usan los [**codigos Strong**](#codigo-strong), y los resultados se destacan en **VERDE** dentro de los analisis textuales de cada versiculo desplegado en el idioma traducido.
+
+Ejercicio:
+
+Observe que las busquedas
+
+- [pedro](https://www.comabiblia.com/es/tool.html?biblang=pedro&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+- [G4074](https://www.comabiblia.com/es/tool.html?biblang=G4074&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+- [jesus](https://www.comabiblia.com/es/tool.html?biblang=G2424&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+- [G2424](https://www.comabiblia.com/es/tool.html?biblang=G2424&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+aunque parecidas se comportan muy diferente:
+
+El codigo Strong para pedro es G4074 pero en la RVAs (fuente para los subrayados) en la busqueda del codigo G4074, casi ningun versiculo tiene subrayada la palabra "pedro". Esto ocurre porque en la **TRADUCCION** enriquecida se cometio el error de usar otro código.
+
+No sucede lo mismo con el codigo G2424 que si muestra **CASI** todas las ocurrecias subrayadas de "Jesus" o "Jesucristo" porque esa misma **TRADUCCION** enriquecida **SI** uso el codigo correcto para "Jesus".
+
+Conclución: Esta aplicacion esta diseñada para busquedas en los **ORIGINALES** usando **codigos Strong**. Y puede estar tranquilo de que los versiculos desplegados contienen dicho **codigo Strong** en el idioma **ORIGINAL** seleccionado en los campos de OT y NT, asi la traduccion enriquecida diga lo contrario. Lo puede confirmar haciendo click sobre el texto del versiculo y viendo el **codigo Strong en VERDE** en el analisis textual del versiculo.
+
 ###  Comando
 
 El objetivo de los comandos es alterar la CONFIGURACION de la busqueda. La mayoria son equivalentes a usar la interfaz de la aplicacion para configurar la busqueda usando los [menus desplegables](#menus-de-configuracion). 
@@ -213,9 +253,23 @@ Se muestran en la [interfaz basica](#interfaz-basica) encima del campo de busque
 
 Permite seleccionar sobre que texto del Antiguo Testamento se van hacer las busquedas de [códigos Strong](#codigo-strong) hebreos. La excepciones la Septuaginta (LXX) por estar escrita en griego y porlo tanto se buscan [códigos Strong](#codigo-strong) griegos. Es equivalente a ejecutar un [comando de campo OT](#códigos-hebreos-ot) antes de la busqueda.
 
+#### Opciones
+
+- WLC. Version Westminister del codex Leningrado del texto hebreo del Antiguo Testamento.
+- ALE. Version Aleppo del texto hebreo del Antiguo Testamento.
+- TKH. Version conocida como Tanakh (tambien de tradicion masoretica como el WLC) del texto hebreo del Antiguo Testamento.
+- LXX. Version Septuaginta. Texto griego del antiguo textamento.
+
 ### Menu o campo NT
 
 Permite seleccionar sobre que texto del Nuevo Testamento se van hacer las busquedas de [códigos Strong](#codigo-strong) griegos. Es equivalente a ejecutar un [comando de campo NT](#códigos-griegos-nt) antes de la busqueda.
+
+#### Opciones
+
+- BYZ. Recopilacion Bizantina del texto griego del Nuevo Testamento.
+- TR. Textus Receptus. La recopilacion de Erasmo de Roterdam del texto griego del Nuevo Testamento.
+- WH. Texto critico de Wescott and Hort del texto griego del Nuevo Testamento.
+- NES. Version 1909 del texto critico Nestle. Texto griego del Nuevo Testamento.
 
 ### Menu o campo LOC
 
