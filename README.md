@@ -207,6 +207,22 @@ El codigo Strong para pedro es G4074 pero en la RVAs (fuente para los subrayados
 
 No sucede lo mismo con el codigo G2424 que si muestra **CASI** todas las ocurrecias subrayadas de "Jesus" o "Jesucristo" porque esa misma **TRADUCCION** enriquecida **SI** uso el codigo correcto para "Jesus".
 
+Pregunta: Como saber cuales versiculos de la **TRADUCCION** enriquecida tienen el codigo Strong correcto para "pedro"? 
+Respuesta: Usando el [lenguaje BIBLANG](#lenguaje-biblang)
+
+- [:loc ; /(G|g)4074/](http://localhost/JOSE/sebiblia.github.io/es/tool.html?biblang=%3Aloc%20%3B%20%2F(G%7Cg)4074%2F&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) 
+
+Pregunta: Como saber cuales de esos versiculos de la traduccion enriquecida que dicen tener el codigo Strong correcto para "pedro" **EFECTIVAMENTE** lo tienen en el **ORIGINAL**? 
+Respuesta: Usando el [lenguaje BIBLANG](#lenguaje-biblang)
+
+- [(:loc ; /(G|g)4074/) & G4074](http://localhost/JOSE/sebiblia.github.io/es/tool.html?biblang=(%3Aloc%20%3B%20%2F(G%7Cg)4074%2F)%20%26%20G4074&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) 
+
+La diferencia esta en:
+
+- [.txta; hch.10:47](http://localhost/JOSE/sebiblia.github.io/es/tool.html?biblang=.txta%3B%20hch.10%3A47&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+Que como se puede ver en el analisis textual. El codigo G4074 **NO** esta en el **ORIGINAL**, pero el versiculo **TRADUCIDO** dice **ERRONEAMENTE** que si (dele click a RVAx enfrente de la cita para ver el texto completo enriquecido) !
+
 Conclución: Esta aplicacion esta diseñada para busquedas en los **ORIGINALES** usando **codigos Strong**. Y puede estar tranquilo de que los versiculos desplegados contienen dicho **codigo Strong** en el idioma **ORIGINAL** seleccionado en los campos de OT y NT, asi la traduccion enriquecida diga lo contrario. Lo puede confirmar haciendo click sobre el texto del versiculo y viendo el **codigo Strong en VERDE** en el analisis textual del versiculo.
 
 ###  Comando
