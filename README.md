@@ -10,6 +10,14 @@ Las condiciones de busqueda son muy flexibles y configurables. Esto se logra med
 
 ![Interfaz inicial](https://SeBiblia.github.io/img/user_interface.jpg)
 
+[G166](https://www.comabiblia.com/es/tool.html?biblang=G166&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
+## Ejemplo de analisys textual
+
+![Analisis Textual](https://SeBiblia.github.io/img/text_analisys.png)
+
+[.txta; mat.1:16](https://www.comabiblia.com/es/tool.html?biblang=.txta%3B%20mat.1%3A16&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+
 ## Condición de busqueda
 
 La condicion de busqueda es en realidad un pequeño [lenguaje computacional](#lenguaje-biblang) que calcula conjuntos de versiculos. 
@@ -197,7 +205,7 @@ Observe que las busquedas
 
 - [G4074](https://www.comabiblia.com/es/tool.html?biblang=G4074&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
 
-- [jesus](https://www.comabiblia.com/es/tool.html?biblang=G2424&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
+- [jesus](https://www.comabiblia.com/es/tool.html?biblang=jesus&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
 
 - [G2424](https://www.comabiblia.com/es/tool.html?biblang=G2424&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
 
@@ -210,20 +218,22 @@ No sucede lo mismo con el codigo G2424 que si muestra **CASI** todas las ocurrec
 Pregunta: Como saber cuales versiculos de la **TRADUCCION** enriquecida tienen el codigo Strong correcto para "pedro"? 
 Respuesta: Usando el [lenguaje BIBLANG](#lenguaje-biblang)
 
-- [:loc ; /(G|g)4074/](http://localhost/JOSE/sebiblia.github.io/es/tool.html?biblang=%3Aloc%20%3B%20%2F(G%7Cg)4074%2F&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) 
+- [:loc ; /(G|g)4074/](https://www.comabiblia.com/en/tool.html?biblang=%3Aloc%20%3B%20%2F(G%7Cg)4074%2F&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev) 
 
 Pregunta: Como saber cuales de esos versiculos de la traduccion enriquecida que dicen tener el codigo Strong correcto para "pedro" **EFECTIVAMENTE** lo tienen en el **ORIGINAL**? 
 Respuesta: Usando el [lenguaje BIBLANG](#lenguaje-biblang)
 
-- [(:loc ; /(G|g)4074/) & G4074](http://localhost/JOSE/sebiblia.github.io/es/tool.html?biblang=(%3Aloc%20%3B%20%2F(G%7Cg)4074%2F)%20%26%20G4074&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo) 
+- [(:loc ; /(G|g)4074/) & G4074](https://www.comabiblia.com/en/tool.html?biblang=(%3Aloc%20%3B%20%2F(G%7Cg)4074%2F)%20%26%20G4074&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Arev) 
 
 La diferencia esta en:
 
 - [.txta; hch.10:47](http://localhost/JOSE/sebiblia.github.io/es/tool.html?biblang=.txta%3B%20hch.10%3A47&conf=O%24WLC%7CN%24BYZ%7CL%24RVAs%7CP%24asc%7Ci%24loc%7Cs%24sco%3Aall%2Brx%3Aall%2Bwd%3Aall%2Bhis%3A1000%2Bdbg%3A1000%7Cr%24true%7CI%24gen%3Aapo)
 
-Que como se puede ver en el analisis textual. El codigo G4074 **NO** esta en el **ORIGINAL**, pero el versiculo **TRADUCIDO** dice **ERRONEAMENTE** que si (dele click a RVAx enfrente de la cita para ver el texto completo enriquecido) !
+Que como se puede ver en el analisis textual. El codigo G4074 **NO** esta en el **ORIGINAL**, pero el versiculo **TRADUCIDO** dice **ERRONEAMENTE** que si !
 
-Conclución: Esta aplicacion esta diseñada para busquedas en los **ORIGINALES** usando **codigos Strong**. Y puede estar tranquilo de que los versiculos desplegados contienen dicho **codigo Strong** en el idioma **ORIGINAL** seleccionado en los campos de OT y NT, asi la traduccion enriquecida diga lo contrario. Lo puede confirmar haciendo click sobre el texto del versiculo y viendo el **codigo Strong en VERDE** en el analisis textual del versiculo.
+Para ver el texto **TRADUCIDO** enriquecido con codigos Strong (y ver los errores en la traduccion enriquecida) dele click en RVAx enfrente de la cita.
+
+Conclución: Esta aplicacion esta diseñada para busquedas en los **ORIGINALES** usando **codigos Strong** (no para busquedas en textos traducidos). Y puede estar tranquilo de que los versiculos desplegados son **TODOS** los que contienen dicho **codigo Strong** en el idioma **ORIGINAL**, en los manuscritos que seleccione en los campos de OT y NT. Asi la traduccion enriquecida diga lo contrario. Si hizo una busqueda de **codigo Strong**, lo puede confirmar haciendo click sobre el texto del versiculo y viendo el **codigo Strong en VERDE** en el analisis textual del versiculo.
 
 ###  Comando
 
@@ -246,6 +256,8 @@ Los comandos retornan CERO (0) versiculos, así que cuando se usan dentro de una
 
 ## Menus principal
 
+![Analisis Textual](https://SeBiblia.github.io/img/top_menu.png)
+
 Es el menu que se muestra en la [interfaz basica](#interfaz-basica) en la parte superior derecha.
 
 1. HISTORIA DE COMMANDOS. Muestra todos los comandos ejecutados desde el último reinicio de historia (commando .rhis o seleccion por menu principal). Atajo en compu: "CTRL+A+H".
@@ -260,6 +272,11 @@ Es el menu que se muestra en la [interfaz basica](#interfaz-basica) en la parte 
 9. SALVAR HISTORIA. Guarda en "Descargas" del navegador la historia de commandos actual en formato JSON. Atajo en compu: "CTRL+A+S".
 10. RECUPERAR HISTORIA. Permite recuperar una historia guardada en formato JSON. Atajo en compu: "CTRL+A+R".
 11. INICIAR HISTORIA. Ejecuta el commando ".rhis". Atajo en compu: "CTRL+A+I".
+
+## INterfaz de ejemplos
+
+![Analisis Textual](https://SeBiblia.github.io/img/examples_ui.png)
+
 
 ## Menus de configuracion
 
