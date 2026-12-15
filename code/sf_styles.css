@@ -25,8 +25,18 @@
 }
 
 @font-face {
-	font-family: bangers_font;
+	font-family: Bangers_font;
 	src: url(../fonts/Bangers-Regular.ttf);
+}
+
+@font-face {
+	font-family: DevineSwash_font;
+	src: url(../fonts/DevinneSwash.ttf);
+}
+
+@font-face {
+	font-family: Cinzel_font;
+	src: url(../fonts/Cinzel.ttf);
 }
 
 .has_icons {
@@ -102,6 +112,13 @@ body {
 	/*font-family: 'Architects Daughter', cursive;*/
 	font-size: 17px;
 	margin: 0;
+}
+
+.title_comabiblia {
+	font-family: DevineSwash_font;
+	font-size: 5vw;
+	font-style: normal;
+	font-variant: normal;
 }
 
 .big_title{
@@ -377,10 +394,15 @@ a.exam_ref:hover {
 }
 
 .top_menu_font{
+	font-family: DevineSwash_font;
 	display:flex;
 	align-items: center;
 	margin-left: 0.2em;
 	font-size: 2em;
+}
+
+.col_yellow {
+	color: #ffff00;
 }
 
 .big_font{
@@ -922,6 +944,30 @@ a.exam_ref:hover {
 		float: none !important;
 	}
 
+}
+
+a.in_footer {
+	font-size: 1vh;
+	color: #ffffff;
+	background-color: #000000;
+	text-decoration: none;
+}
+
+a.in_footer:visited {
+	font-size: 1vh;
+	color: #ffffff;
+	background-color: #000000;
+	text-decoration: none;
+}
+
+a.ref_joseluisquiroga {
+	font-size: 1.8vh;
+	font-family: Cinzel_font;
+}
+
+a.ref_joseluisquiroga:visited {
+	font-size: 1.8vh;
+	font-family: Cinzel_font;
 }
 
 
