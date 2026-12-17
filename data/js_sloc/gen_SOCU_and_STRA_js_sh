@@ -3,14 +3,15 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "Using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
 
 LOC=${1}
 
-rm SOCU_${LOC}.js
-rm STRA_${LOC}.js
+rm -f SOCU_${LOC}.js
+rm -f STRA_${LOC}.js
 
 echo "Generating SOCU_"${LOC}".js and STRA_"${LOC}".js"
 

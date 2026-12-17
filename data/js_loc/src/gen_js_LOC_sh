@@ -3,6 +3,7 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "Using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
@@ -11,7 +12,7 @@ ORI=${1}
 LOC=${2}
 ODIR=${3}
 
-rm ${ORI}_${LOC}.js
+rm -f ${ORI}_${LOC}.js
 
 echo "Generating "${ORI}"_"${LOC}".js"
 

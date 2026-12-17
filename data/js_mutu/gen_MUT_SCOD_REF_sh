@@ -3,11 +3,12 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "GENERATING MUT_SCOD_REF.js using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
 
-rm mut_ref.tab MUT_SCOD_REF.js
+rm -f mut_ref.tab MUT_SCOD_REF.js
 
 SLQ_FILE="./get_MUT_tab.sql3"
 

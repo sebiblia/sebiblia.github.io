@@ -3,11 +3,12 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "GENERATING ROOTS_SCOD.js using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
 
-rm roots_ref.tab ROOTS_SCOD.js
+rm -f roots_ref.tab ROOTS_SCOD.js
 
 SLQ_FILE="./get_ROOTS_tab.sql3"
 

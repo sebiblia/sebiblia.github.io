@@ -3,6 +3,7 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "GENERATING _bib.tab file using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
@@ -20,8 +21,8 @@ echo "Generating "${fout}" from "${fin}
 cp ${fin} in.tab
 sed -i 's/:/|/g' in.tab
 
-rm ${fout}
-rm out.tab
+rm -f ${fout}
+rm -f out.tab
 sqlite3 < ${SLQ_FILE}
 mv out.tab ${fout}
 rm in.tab

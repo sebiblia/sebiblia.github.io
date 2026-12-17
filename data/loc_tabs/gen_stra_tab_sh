@@ -3,6 +3,7 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "GENERATING STRA and SOCU bibs using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
@@ -24,10 +25,10 @@ cp ${fin2} tra.tab
 
 sed -i 's/^\([0-9]\+\):\([0-9]\+\):\([0-9]\+\)|/\1|\2|\3|/' in.tab
 
-rm ${fout1}
-rm ${fout2}
-rm out1.tab
-rm out2.tab
+rm -f ${fout1}
+rm -f ${fout2}
+rm -f out1.tab
+rm -f out2.tab
 sqlite3 < ${SLQ_FILE}
 mv out1.tab ${fout1}
 mv out2.tab ${fout2}

@@ -3,6 +3,7 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "GENERATING "${1}"_BIB.js using "${BASH_SOURCE[0]}" params="${1}" "${2}
 
 cd $SCRIPT_DIR

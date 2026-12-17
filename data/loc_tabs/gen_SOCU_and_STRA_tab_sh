@@ -3,6 +3,7 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "Using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
@@ -11,8 +12,8 @@ OT=${1}
 NT=${2}
 LOC=${3}
 
-rm SOCU_${LOC}.tab
-rm STRA_${LOC}.tab
+rm -f SOCU_${LOC}.tab
+rm -f STRA_${LOC}.tab
 
 fin_ot1=socu_${OT}_${LOC}s.tab
 fin_nt1=socu_${NT}_${LOC}s.tab

@@ -3,11 +3,12 @@
 CURR_DIR=$(pwd)
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
+echo "------------------------------------------------------------------------------------------------------"
 echo "GENERATING VERSE_REFS.js using "${BASH_SOURCE[0]}
 
 cd $SCRIPT_DIR
 
-rm FULL_VERSE_REFS.tab VERSE_REFS.js
+rm -f FULL_VERSE_REFS.tab VERSE_REFS.js
 
 SLQ_FILE="./get_FULL_REFS.sql3"
 
