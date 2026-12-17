@@ -388,7 +388,7 @@ async function do_select(prv_conf){
 }
 
 function init_handlers(){
-	const dv_verses = document.getElementById("id_verses");
+	//const dv_verses = document.getElementById("id_verses");
 	//dv_verses.classList.add("contain_scroll");
 	
 	window.addEventListener('popstate', pop_history_handler);
@@ -416,6 +416,77 @@ function init_handlers(){
 	});
 	window.addEventListener('contextmenu', (ev1) => {
 		ev1.preventDefault();
+	});
+
+	add_verses_drag_handler();
+}
+
+function  add_verses_drag_handler(){
+	const zona = document.getElementById('id_verses');
+	let startX = 0;
+	let startY = 0;
+	let startTime = 0;
+	let huboArrastre = false;
+	const umbralClic = 10; // píxeles: si se mueve más que esto, es arrastre, no clic
+	const tiempoMaxRapido = 250; // ms: menos de esto = rápido; más = lento
+	const umbralDistancia = 50;
+
+	zona.style.touchAction = 'pan-y';
+
+	zona.addEventListener('pointerdown', (e) => {
+		startX = e.clientX;
+		startY = e.clientY;
+		huboArrastre = false;
+		startTime = performance.now();
+	});
+
+	zona.addEventListener('pointermove', (e) => {
+		if (huboArrastre) return;
+		const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+		if (dist > umbralClic) {
+			huboArrastre = true;
+		}
+	});
+
+	// Fase de captura (tercer argumento = true) para atrapar el click antes que llegue al hijo
+	zona.addEventListener('click', (e) => {
+			if (huboArrastre) {
+			e.preventDefault();
+			e.stopPropagation();
+			huboArrastre = false;
+			}
+		},
+		true
+	);
+
+	zona.addEventListener('pointerup', (e) => {
+		if (!huboArrastre) return;
+
+		const deltaX = e.clientX - startX;
+		const deltaY = e.clientY - startY;
+		const duracion = performance.now() - startTime; // en milisegundos
+		const distancia = Math.abs(deltaX);
+		const velocidad = distancia / duracion; // píxeles por milisegundo (ej. 0.5 px/ms = 500 px/s)
+
+		if((distancia < umbralDistancia) || (distancia <= Math.abs(deltaY))) {
+			return;
+		}
+
+		const esRapido = (duracion <= tiempoMaxRapido);
+		if(! esRapido){
+			return; // lento -> no hacer nada
+		}
+
+		if(deltaX > 0){
+			go_prev_chapter();
+		} else {
+			go_next_chapter();
+		}
+
+		// Pequeño reseteo de seguridad por si no se dispara 'click' (ej. arrastre cancelado)
+		setTimeout(() => {
+			huboArrastre = false;
+		}, 0);
 	});
 }
 
