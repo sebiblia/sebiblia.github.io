@@ -1,0 +1,26 @@
+#!/bin/bash
+
+CURR_DIR=$(pwd)
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+echo "------------------------------------------------------------------------------------------------------"
+echo "GENERATING ALL SOCUS_{TRA}_{CRI}.js using "${BASH_SOURCE[0]}" params="${1}" "${2}
+
+cd $SCRIPT_DIR
+
+rm -f ./ALL_SOCU_OK
+rm -f ./ls_socus.txt
+rm -f ./SOCUS_*
+
+node print_scods_tab.js ../tra_bib_tabs/RVAs_bib.tab
+node print_scods_tab.js ../tra_bib_tabs/KJVs_bib.tab
+
+ls SOCUS_* | sort > ./ls_socus.txt
+
+if diff -u ./ls_all_socus.txt ./ls_socus.txt > ls_diff.txt; then
+    echo "ALL_SOCU_GENERATED" > ./ALL_SOCU_OK
+fi
+
+rm -f ./ls_diff.txt
+
+cd $CURR_DIR

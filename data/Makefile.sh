@@ -11,6 +11,7 @@ JSSCODS_DIR = $(BASE_DIR)/js_scods
 JSMUTU_DIR = $(BASE_DIR)/js_mutu
 JSREFS_DIR = $(BASE_DIR)/js_refs
 JSROOTS_DIR = $(BASE_DIR)/js_roots
+JSSOCUS_DIR = $(BASE_DIR)/js_socu
 
 TRA_DIR = $(BASE_DIR)/tra_bib_tabs
 LOCTAB_DIR = $(BASE_DIR)/loc_tabs
@@ -20,6 +21,17 @@ JSLOC_DIR = $(BASE_DIR)/js_loc
 
 BASH=bash
 SQLITE=sqlite3
+
+CRI_TAB = \
+$(TXT_DIR)/ALE_txt.tab \
+$(TXT_DIR)/BYZ_txt.tab \
+$(TXT_DIR)/LXX_txt.tab \
+$(TXT_DIR)/NES_txt.tab \
+$(TXT_DIR)/TKH_txt.tab \
+$(TXT_DIR)/TR_txt.tab \
+$(TXT_DIR)/WH_txt.tab \
+$(TXT_DIR)/WLC_txt.tab
+
 
 CRI_BIB = \
 $(JSBIB_DIR)/ALE_BIB.js \
@@ -67,6 +79,23 @@ $(JSLOC_DIR)/HEB_EN.js \
 $(JSLOC_DIR)/HEB_ES.js \
 $(JSLOC_DIR)/HEB_TRA.js 
 
+SOCUS = \
+$(JSSOCUS_DIR)/SOCUS_KJVs_ALE.js \
+$(JSSOCUS_DIR)/SOCUS_KJVs_NES.js \
+$(JSSOCUS_DIR)/SOCUS_KJVs_TR.js \
+$(JSSOCUS_DIR)/SOCUS_KJVs_WLC.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_BYZ.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_TKH.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_WH.js \
+$(JSSOCUS_DIR)/SOCUS_KJVs_BYZ.js \
+$(JSSOCUS_DIR)/SOCUS_KJVs_TKH.js \
+$(JSSOCUS_DIR)/SOCUS_KJVs_WH.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_ALE.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_NES.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_TR.js \
+$(JSSOCUS_DIR)/SOCUS_RVAs_WLC.js
+
+
 OTHER = \
 $(JSMUTU_DIR)/MUT_SCOD_REF.js \
 $(JSREFS_DIR)/VERSE_REFS.js \
@@ -76,7 +105,7 @@ $(JSROOTS_DIR)/ROOTS_SCOD.js
 # Suppresses display of executed commands
 # $(VERBOSE).SILENT:
 
-default_rule: $(CRI_BIB) $(CRI_SBIB) $(CRI_SCOD) $(SLOCS) $(LOCS) $(OTHER) 
+default_rule: $(CRI_BIB) $(CRI_SBIB) $(CRI_SCOD) $(SLOCS) $(LOCS) $(SOCUS) $(OTHER)
 	@echo "Finished building all critical js files."
 
 	
@@ -330,5 +359,10 @@ $(JSLOC_DIR)/HEB_TRA.js: $(JSLOC_SRC)/mini_HEB_strong_analysis.txt
 $(JSLOC_DIR)/GRE_TRA.js: $(JSLOC_SRC)/mini_GRE_strong_analysis.txt
 	$(BASH) $(JSLOC_SRC)/gen_js_TRA_sh GRE $(JSLOC_DIR)
 	
-	
+#-----------------
+# SOCUS
+
+$(SOCUS): $(TRA_DIR)/KJVs_bib.tab $(TRA_DIR)/RVAs_bib.tab $(CRI_TAB)
+	$(BASH) $(JSSOCUS_DIR)/gen_all_SOCUS_sh
+
 
