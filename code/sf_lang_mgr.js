@@ -61,6 +61,8 @@ const msg_es = {
 	prev_chapter: `<i class="has_icons icon-prev-chap"></i>`,
 	history_inited: "Historia reiniciada",
 	not_in_trad_ocus: "EN ORIG PERO NO TRAD",
+	scod_total_ocus: "DEL CODIGO",
+	scod_in_orig: "EN ORIG",
 };
 
 const msg_en = {
@@ -100,6 +102,8 @@ const msg_en = {
 	prev_chapter: `<i class="has_icons icon-prev-chap"></i>`,
 	history_inited: "History re-inited",
 	not_in_trad_ocus: "IN ORIG BUT NOT TRANSL",
+	scod_total_ocus: "OF CODE",
+	scod_in_orig: "IN ORIG",
 };
 
 const biblehub_abbr = "bh";

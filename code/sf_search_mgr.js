@@ -1896,7 +1896,7 @@ async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 	//const sub_ops = get_ocu_options(all_ocus);
 
 	const all_ocus = await get_socus_text(scod);
-	const sub_ops = get_socus_options(all_ocus);
+	const sub_ops = get_socus_options(scod, all_ocus);
 	
 	const dv_expr = document.getElementById(id_expression);
 	let clk_fn = async function(dv_ret, dv_ops, val_sel, idx_sel){
@@ -1904,9 +1904,10 @@ async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 		let txt = "";
 		if(mm){
 			const bslash = "\\";
-			const reg_ex = 	mm[1].trim().replace(/\s+/g, `[${bslash}s.,;:!?¿¡'"()]+`);
+			const mm2 = ` ${mm[1].trim()} `;
+			const reg_ex = 	mm2.replace(/\s+/g, `[${bslash}s.,;:!?¿¡'"()]+`);
 
-			txt = " & (:loc ; /" + reg_ex + "/)";
+			txt = ` & (:loc ; /${reg_ex}/)`;
 		}
 		
 		dv_expr.value = scod + txt;
@@ -3214,7 +3215,7 @@ function fill_LOCx_scods(bibobj, bl_obj){
 	return all_stg;
 }
 
-function get_socus_options(entradaStrong, { incluirMissing = true, lang = "es" } = {}){
+function get_socus_options(scod, entradaStrong, { incluirMissing = true, lang = "es" } = {}){
 	const entries = Object.entries(entradaStrong).filter(
 		([frase, valor]) => typeof valor === "object" && valor !== null && "IN" in valor
 	);
@@ -3253,7 +3254,7 @@ function get_socus_options(entradaStrong, { incluirMissing = true, lang = "es" }
 		lineas.unshift(fst_lin);
 	}
 
-	lineas.unshift(`TOTAL ${totalOriginal}`);
+	lineas.unshift(`TOTAL ${totalOriginal} ${gvar.all_msg.scod_total_ocus} <b>${scod}</b> ${gvar.all_msg.scod_in_orig}`);
 
 	return lineas;
 }
