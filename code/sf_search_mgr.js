@@ -2728,62 +2728,8 @@ function toggle_load_history(){
 		return null;
 	}
 	toggle_button(dv_ld_his, id_butt_load_history);
-	dv_ld_his.classList.add("grid_load_history");
-	dv_ld_his.innerHTML = "";
 
-	const inp_box = document.createElement("input");
-	inp_box.type = "file";
-	//inp_box.classList.add("width_95", "big_font");
-	//inp_box.value = "SEBIBLIA_HISTORIA.json";
-	dv_ld_his.appendChild(inp_box);
-
-	let to_load = null;
-	inp_box.addEventListener('change', function() {
-		if(this.files && this.files[0]){
-			to_load = this.files[0];
-		}
-	});
-	
-	const dv_load = document.createElement("div");
-	dv_load.innerHTML = gvar.all_msg.load_button;
-	dv_load.classList.add("is_block", "big_item", "is_button");
-	dv_ld_his.appendChild(dv_load);
-	
-	dv_load.addEventListener('click', function() {
-		if((gvar != null) && gvar.skip_click){ return; }
-		if(to_load != ""){
-			console.log("RECUPERANDO=" + to_load.name);
-			const rdr = new FileReader();
-			rdr.onload = function(ev){
-				try {
-					const his = JSON.parse(ev.target.result);
-					//console.log(his);
-					gvar.biblang.history = his;
-					const dv_hist = document.getElementById(id_history);
-					if(dv_hist != null){
-						toggle_history_info("keep");
-					}
-					console.log("RECUPERAR " + to_load.name + " TERMINADO");
-				} catch (err){
-					console.error("NOT a JSON file." + err);
-				}
-			};
-			
-			rdr.readAsText(to_load);
-		}
-		dv_ld_his.remove();
-	});
-}
-
-function save_file(nam, obj){
-	const data = [];
-	const the_str = JSON.stringify(obj, null, "  ");
-	data.push(the_str);
-	
-	const file = new File(data, nam, {type: 'application/octet-stream'});
-	var url = URL.createObjectURL(file);
-	window.open(url);
-	URL.revokeObjectURL(url); // This seems to work here.
+	load_history_file(dv_ld_his);
 }
 
 function init_shortcuts(){
@@ -2864,14 +2810,14 @@ function init_shortcuts(){
 function save_result(){
 	const obj = gvar.last_all_bibobj;
 	if(obj != null){
-		save_file(gvar.all_msg.results_fnam, obj);
+		write_local_file(gvar.all_msg.results_fnam, obj);
 	}
 }
 
 function save_history(){
 	const obj = gvar.biblang.history;
 	if(obj != null){
-		save_file(gvar.all_msg.history_fnam, obj);
+		write_local_file(gvar.all_msg.history_fnam, obj);
 	}
 }
 
@@ -3277,29 +3223,37 @@ function get_socus_options(entradaStrong, { incluirMissing = true, lang = "es" }
 	const totalEstan = entries.reduce((acc, [, val]) => acc + (val.IN ?? 0), 0);
 	const totalOriginal = totalEstan + missing;
 
+	//const lineas = entries
+	//	.sort(([a], [b]) => a.localeCompare(b, lang, { sensitivity: "base" }))
 	const lineas = entries
-		.sort(([a], [b]) => a.localeCompare(b, lang, { sensitivity: "base" }))
+		.sort(([fraseA, valA], [fraseB, valB]) => {
+			const estanA = valA.IN ?? 0;
+			const estanB = valB.IN ?? 0;
+			if(estanB !== estanA){ return estanB - estanA; }
+			return fraseA.localeCompare(fraseB, lang, { sensitivity: "base" });
+		})
 		.map(([frase, val]) => {
 			const estan = val.IN ?? 0;
 			const noEstan = 0; // Ajusta aquí si tienes un contador real por frase
 			const porcentaje =
-				totalOriginal > 0 ? ((estan / totalOriginal) * 100).toFixed(2) : "0.00";
+				totalOriginal > 0 ? ((estan / totalOriginal) * 100).toFixed(3) : "0.000";
 
 			//return `'${frase}' ${estan} ✅ ${noEstan} ❌ (${porcentaje}%)`;
 			const simple = to_simple_text(frase);
-			return `'${simple}'  ${estan} \u2705 (${porcentaje}%)     ${noEstan} \u274c`;
+			let no_in = "";
+			if(noEstan > 0){
+				no_in = `     ${noEstan} \u274c`;
+			}
+			return `'${simple}'  ${estan} \u2705 (${porcentaje}%)${no_in}`;
 		});
 
 	if (incluirMissing && missing > 0) {
-		const pctMissing =
-		totalOriginal > 0 ? ((missing / totalOriginal) * 100).toFixed(2) : "0.00";
-		lineas.push(`'MISSING' 0 (estan) ${missing} (no estan) (${pctMissing}%)`);
-		lineas.sort((a, b) => {
-			const fraseA = a.slice(1, a.indexOf("'", 1));
-			const fraseB = b.slice(1, b.indexOf("'", 1));
-			return fraseA.localeCompare(fraseB, lang, { sensitivity: "base" });
-		});
+		const pctMissing = totalOriginal > 0 ? ((missing / totalOriginal) * 100).toFixed(3) : "0.000";
+		const fst_lin = `${missing} \u274c (${gvar.all_msg.not_in_trad_ocus}) (${pctMissing}%)`;
+		lineas.unshift(fst_lin);
 	}
+
+	lineas.unshift(`TOTAL ${totalOriginal}`);
 
 	return lineas;
 }
@@ -3316,4 +3270,71 @@ function to_simple_text(texto) {
 	;
 }
 
+function write_local_file(fnam, obj){
+	const data = [];
+	const the_str = JSON.stringify(obj, null, "  ");
+	data.push(the_str);
 
+	const file = new File(data, fnam, {type: 'application/octet-stream'});
+	var url = URL.createObjectURL(file);
+	window.open(url);
+	URL.revokeObjectURL(url); // This seems to work here.
+}
+
+function read_local_file(dv_chooser, onload_fn, is_bin){
+	dv_chooser.classList.add("grid_read_local_file");
+	dv_chooser.innerHTML = "";
+
+	const inp_box = document.createElement("input");
+	inp_box.type = "file";
+	inp_box.classList.add("font_input_local_file");
+	//inp_box.value = "SEBIBLIA_HISTORIA.json";
+	dv_chooser.appendChild(inp_box);
+
+	let to_load = null;
+	inp_box.addEventListener('change', function() {
+		if(this.files && this.files[0]){
+			to_load = this.files[0];
+		}
+	});
+
+	const dv_load = document.createElement("div");
+	dv_load.innerHTML = gvar.all_msg.load_button;
+	dv_load.classList.add("is_block", "big_item", "is_button");
+	dv_chooser.appendChild(dv_load);
+
+	dv_load.addEventListener('click', function() {
+		if((gvar != null) && gvar.skip_click){ return; }
+		if(to_load != ""){
+			const fnam = to_load.name;
+			console.log("READING_local_file=" + fnam);
+			const rdr = new FileReader();
+			rdr.onload = function(ev){
+				try {
+					const fdata = ev.target.result;
+					onload_fn(fnam, fdata);
+				} catch (err){
+					console.error(`CANNOT READ_local_file=${fnam}` + err);
+				}
+			};
+
+			//if(! is_bin){
+				rdr.readAsText(to_load);
+			//}
+		}
+		dv_chooser.remove();
+	});
+}
+
+function load_history_file(dv_chooser){
+	read_local_file(dv_chooser, (fnam, fdat) => {
+		const his = JSON.parse(fdat);
+		//console.log(his);
+		gvar.biblang.history = his;
+		const dv_hist = document.getElementById(id_history);
+		if(dv_hist != null){
+			toggle_history_info("keep");
+		}
+		console.log("RECUPERAR " + fnam + " TERMINADO");
+	});
+}

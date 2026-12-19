@@ -793,24 +793,17 @@ a.exam_ref:hover {
 	font-size: 1em;
 }
 
-.grid_save_history {
-	display: grid;
-	margin-left: 3%;
-	margin-right: 3%;
-	grid-template-columns: 10fr 20fr 10fr 5fr;
-	grid-template-rows: auto;
-	font-size:1em;
-	align-items: center;  
-	align-content: center;
+.font_input_local_file {
+	font-size:1.1em;
 }
 
-.grid_load_history {
+.grid_read_local_file {
 	display: grid;
 	margin-left: 3%;
 	margin-right: 3%;
 	grid-template-columns: 20fr 5fr;
 	grid-template-rows: auto;
-	font-size:1em;
+	font-size:1.3em;
 	align-items: center;  
 	align-content: center;
 }

@@ -60,6 +60,7 @@ const msg_es = {
 	next_chapter: `<i class="has_icons icon-next-chap"></i>`,
 	prev_chapter: `<i class="has_icons icon-prev-chap"></i>`,
 	history_inited: "Historia reiniciada",
+	not_in_trad_ocus: "EN ORIG PERO NO TRAD",
 };
 
 const msg_en = {
@@ -98,6 +99,7 @@ const msg_en = {
 	next_chapter: `<i class="has_icons icon-next-chap"></i>`,
 	prev_chapter: `<i class="has_icons icon-prev-chap"></i>`,
 	history_inited: "History re-inited",
+	not_in_trad_ocus: "IN ORIG BUT NOT TRANSL",
 };
 
 const biblehub_abbr = "bh";
