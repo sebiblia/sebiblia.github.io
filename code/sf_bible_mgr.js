@@ -23,6 +23,7 @@ const bibles_dir = "../data/js_bib/";
 const strongs_dir = "../data/js_sbib/";
 const loc_dir = "../data/js_loc/";
 const sloc_dir = "../data/js_sloc/";
+const socu_dir = "../data/js_socu/";
 
 const scodes_dir = "../data/js_scods/";
 const scod_sword_defs_dir = "../data/js_sdic/";
@@ -115,9 +116,37 @@ const stra_text_files = {
 	uRVA : sloc_dir + "STRA_RVA.js",
 };
 
+const loc_to_sloc = {
+	RVA: "RVAs",
+	RVAi: "RVAs",
+	RVAs: "RVAs",
+	RVAsi: "RVAs",
+	SBLM: "RVAs",
+	SBLMi: "RVAs",
+	KJV: "KJVs",
+	KJVs: "KJVs",
+	WEB: "KJVs",
+};
+
 const socu_text_files = {
 	oKJV : sloc_dir + "SOCU_KJV.js",
 	oRVA : sloc_dir + "SOCU_RVA.js",
+
+	RVAs_WLC: socu_dir + "SOCUS_RVAs_WLC.js",
+	RVAs_TKH: socu_dir + "SOCUS_RVAs_TKH.js",
+	RVAs_ALE: socu_dir + "SOCUS_RVAs_ALE.js",
+	RVAs_BYZ: socu_dir + "SOCUS_RVAs_BYZ.js",
+	RVAs_TR: socu_dir + "SOCUS_RVAs_TR.js",
+	RVAs_NES: socu_dir + "SOCUS_RVAs_NES.js",
+	RVAs_WH: socu_dir + "SOCUS_RVAs_WH.js",
+
+	KJVs_WLC: socu_dir + "SOCUS_KJVs_WLC.js",
+	KJVs_TKH: socu_dir + "SOCUS_KJVs_TKH.js",
+	KJVs_ALE: socu_dir + "SOCUS_KJVs_ALE.js",
+	KJVs_BYZ: socu_dir + "SOCUS_KJVs_BYZ.js",
+	KJVs_TR: socu_dir + "SOCUS_KJVs_TR.js",
+	KJVs_NES: socu_dir + "SOCUS_KJVs_NES.js",
+	KJVs_WH: socu_dir + "SOCUS_KJVs_WH.js",
 };
 
 const bh_lang = {
@@ -1340,18 +1369,6 @@ async function import_stra_text(straid){
 	gvar.full_stra_text[straid] = md_loc.all_stra;
 }
 
-export async function get_socu_text(socuid, scod){
-	try{
-		await import_socu_text(socuid);
-		
-		if(gvar.full_socu_text[socuid][scod] == null){ return null; }
-		return gvar.full_socu_text[socuid][scod];
-	} catch {
-		console.error("FAILED get_local_text " + socuid + " " + scod);
-		return null;
-	}
-}
-
 async function import_socu_text(socuid){
 	if(socu_text_files[socuid] == null){
 		return;
@@ -1498,5 +1515,46 @@ export async function get_scode_full_def(scode, lang){
 	const obj_def = all_sdefs[scode];
 	if(obj_def == null){ return bad; }
 	return obj_def;
+}
+
+function get_socuid(scod, loc, cri){
+	let tloc = gvar.biblang.curr_LOC;
+	if(loc != null){ tloc = loc.toUpperCase(); }
+	let sloc = loc_to_sloc[tloc];
+
+	let scri = gvar.biblang.curr_OT.toUpperCase();
+	const is_gre = scod.startsWith(GREEK_PREFIX);
+	if(is_gre){ scri = gvar.biblang.curr_NT; }
+	if(cri != null){ scri = cri.toUpperCase(); }
+	if(scri == 'LXX'){ scri = 'WLC'; }
+
+	const socuid = `${sloc}_${scri}`;
+	return socuid;
+}
+
+export async function get_socus_text(scod, loc, cri){
+	const socuid = get_socuid(scod, loc, cri);
+	try{
+		await import_socu_text(socuid);
+
+		if(gvar.full_socu_text[socuid][scod] == null){ return null; }
+		return gvar.full_socu_text[socuid][scod];
+	} catch {
+		console.error("FAILED get_local_text " + socuid + " " + scod);
+		return null;
+	}
+}
+
+// DEPRECATED. Use get_socus_text
+export async function get_socu_text(socuid, scod){
+	try{
+		await import_socu_text(socuid);
+
+		if(gvar.full_socu_text[socuid][scod] == null){ return null; }
+		return gvar.full_socu_text[socuid][scod];
+	} catch {
+		console.error("FAILED get_local_text " + socuid + " " + scod);
+		return null;
+	}
 }
 

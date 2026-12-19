@@ -6,7 +6,7 @@ import { get_new_dv_under, scroll_to_top, toggle_select_option, get_opt_id,
 
 import { verse_to_min_greek, verse_to_may_greek, verse_to_hebrew, get_text_analysis, make_strong_ref, get_scode_def, get_citation, 
 	get_scode_mutus, get_scode_roots, get_next_scode, get_prev_scode, fill_bibobj_vtxt, fill_bibobj_cit_and_ref, local_scod_bibles, 
-	get_verse_refs, get_socu_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def,
+	get_verse_refs, get_socu_text, get_socus_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def,
 } from './sf_bible_mgr.js';
 
 import { init_lang, } from './sf_lang_mgr.js';
@@ -1890,16 +1890,23 @@ function get_ocu_options(all_ocus){
 async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 	const loc_bib = gvar.biblang.curr_LOC;
 	const lang = gvar.bib_lang[loc_bib];
-	const socuid = gvar.lang_occus[lang];
-	const all_ocus = await get_socu_text(socuid, scod);
-	const sub_ops = get_ocu_options(all_ocus);
+
+	//const socuid = gvar.lang_occus[lang];
+	//const all_ocus = await get_socu_text(socuid, scod);
+	//const sub_ops = get_ocu_options(all_ocus);
+
+	const all_ocus = await get_socus_text(scod);
+	const sub_ops = get_socus_options(all_ocus);
 	
 	const dv_expr = document.getElementById(id_expression);
 	let clk_fn = async function(dv_ret, dv_ops, val_sel, idx_sel){
 		const mm = val_sel.match(/'([^']*)'/);
 		let txt = "";
 		if(mm){
-			txt = " & (:loc ; /" + mm[1].trim() + "/)";
+			const bslash = "\\";
+			const reg_ex = 	mm[1].trim().replace(/\s+/g, `[${bslash}s.,;:!?¿¡'"()]+`);
+
+			txt = " & (:loc ; /" + reg_ex + "/)";
 		}
 		
 		dv_expr.value = scod + txt;
@@ -3259,6 +3266,54 @@ function fill_LOCx_scods(bibobj, bl_obj){
 		console.log(all_stg);
 	}
 	return all_stg;
+}
+
+function get_socus_options(entradaStrong, { incluirMissing = true, lang = "es" } = {}){
+	const entries = Object.entries(entradaStrong).filter(
+		([frase, valor]) => typeof valor === "object" && valor !== null && "IN" in valor
+	);
+
+	const missing = typeof entradaStrong.M === "number" ? entradaStrong.M : 0;
+	const totalEstan = entries.reduce((acc, [, val]) => acc + (val.IN ?? 0), 0);
+	const totalOriginal = totalEstan + missing;
+
+	const lineas = entries
+		.sort(([a], [b]) => a.localeCompare(b, lang, { sensitivity: "base" }))
+		.map(([frase, val]) => {
+			const estan = val.IN ?? 0;
+			const noEstan = 0; // Ajusta aquí si tienes un contador real por frase
+			const porcentaje =
+				totalOriginal > 0 ? ((estan / totalOriginal) * 100).toFixed(2) : "0.00";
+
+			//return `'${frase}' ${estan} ✅ ${noEstan} ❌ (${porcentaje}%)`;
+			const simple = to_simple_text(frase);
+			return `'${simple}'  ${estan} \u2705 (${porcentaje}%)     ${noEstan} \u274c`;
+		});
+
+	if (incluirMissing && missing > 0) {
+		const pctMissing =
+		totalOriginal > 0 ? ((missing / totalOriginal) * 100).toFixed(2) : "0.00";
+		lineas.push(`'MISSING' 0 (estan) ${missing} (no estan) (${pctMissing}%)`);
+		lineas.sort((a, b) => {
+			const fraseA = a.slice(1, a.indexOf("'", 1));
+			const fraseB = b.slice(1, b.indexOf("'", 1));
+			return fraseA.localeCompare(fraseB, lang, { sensitivity: "base" });
+		});
+	}
+
+	return lineas;
+}
+
+function to_simple_text(texto) {
+  return texto
+    .replace(/ñ/g, "\u0000")
+    .replace(/Ñ/g, "\u0001")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u0000/g, "ñ")
+    .replace(/\u0001/g, "Ñ")
+	//.replace(/\s+/g, ".+")
+	;
 }
 
 
