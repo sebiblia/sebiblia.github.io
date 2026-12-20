@@ -2737,8 +2737,8 @@ function toggle_load_history(){
 	}
 	toggle_button(id_load_history, id_butt_load_history);
 
-	//load_history_file(dv_ld_his);
-	load_sql_file(dv_ld_his);
+	load_history_file(dv_ld_his);
+	//load_sql_file(dv_ld_his);
 }
 
 function init_shortcuts(){
@@ -3291,7 +3291,7 @@ function write_local_file(fnam, obj){
 }
 
 function load_history_file(dv_chooser){
-	read_local_file(dv_chooser, (fnam, fdat) => {
+	read_local_file(dv_chooser, false, false, (fnam, fdat) => {
 		const his = JSON.parse(fdat);
 		//console.log(his);
 		gvar.biblang.history = his;
@@ -3304,21 +3304,28 @@ function load_history_file(dv_chooser){
 	});
 }
 
-function read_local_file(dv_chooser, onload_fn, is_bin){
+function read_local_file(dv_chooser, is_bin, is_mul, onload_fn){
 	dv_chooser.classList.add("grid_read_local_file");
 	dv_chooser.innerHTML = "";
 
 	const inp_box = document.createElement("input");
 	inp_box.type = "file";
-	inp_box.accept = is_bin ? ".mybible,.sqlite,.sqlite3,.db,application/x-sqlite3" : ".json,.txt,application/json";
+	inp_box.multiple = is_mul;
+	inp_box.accept = is_bin
+		? ".mybible,.sqlite,.sqlite3,.db,application/x-sqlite3"
+		: ".json,.txt,application/json";
 	inp_box.classList.add("font_input_local_file");
-	//inp_box.value = "SEBIBLIA_HISTORIA.json";
 	dv_chooser.appendChild(inp_box);
 
-	let to_load = null;
-	inp_box.addEventListener('change', function() {
-		if(this.files && this.files[0]){
-			to_load = this.files[0];
+	let files_to_load = null;
+
+	inp_box.addEventListener("change", function () {
+		if(this.files && this.files.length > 0){
+			files_to_load = Array.from(this.files);
+			const names_to_load = files_to_load.map((ff) => ff.name);
+			console.log("Selected names:", names_to_load);
+		} else {
+			files_to_load = null;
 		}
 	});
 
@@ -3327,61 +3334,40 @@ function read_local_file(dv_chooser, onload_fn, is_bin){
 	dv_load.classList.add("is_block", "big_item", "is_button");
 	dv_chooser.appendChild(dv_load);
 
-	dv_load.addEventListener('click', function(){
+	dv_load.addEventListener('click', async function(){
 		if((gvar != null) && gvar.skip_click){ return; }
-		if(!to_load) { return; }
+		if(! files_to_load) { return; }
 
-		const fnam = to_load.name;
-		console.log("READING_local_file=" + fnam);
+		dv_chooser.remove();
 
-		const rdr = new FileReader();
-		rdr.onload = async function(ev){
+		let ii = 0;
+		for(ii = 0; ii < files_to_load.length; ii++) {
+			const to_load = files_to_load[ii];
+			const fnam = to_load.name;
 			try {
-				const fdata = ev.target.result;
-				dv_chooser.remove();
+				console.log("READING_local_file=" + fnam);
+				const fdata = await read_buff(to_load, is_bin);
 				await onload_fn(fnam, fdata);
 			} catch (err){
 				toggle_show_message(`${gvar.all_msg.read_local_file_failed} ${fnam}. ${err}`);
-				console.error(`CANNOT READ_local_file=${fnam}` + err);
+				console.error(`CANNOT READ_local_file=${fnam}`, err);
 			}
-		};
+		}
+	});
+}
 
+function read_buff(to_load, is_bin) {
+	return new Promise((resolve, reject) => {
+		const rdr = new FileReader();
+		rdr.onload = () => resolve(rdr.result);
+		rdr.onerror = () => reject(rdr.error);
+		rdr.onabort = () => reject(new Error("FileReader aborted"));
 		if(is_bin){
 			rdr.readAsArrayBuffer(to_load);
 		} else {
 			rdr.readAsText(to_load);
 		}
 	});
-}
-
-function load_sql_file(dv_chooser){
-	read_local_file(dv_chooser, async (fnam, fdata) => {
-		console.log(`GOT data of file ${fnam}`);
-
-		const SQL = await get_sql_js();
-		console.log(`GOT SQL`);
-		console.log(SQL);
-		const db = new SQL.Database(new Uint8Array(fdata));
-		console.log(`GOT SQL DB`);
-		console.log(db);
-
-		try {
-			const stmt = db.prepare("SELECT * FROM Bible LIMIT 10");
-			const rows = [];
-
-			while (stmt.step()) {
-				rows.push(stmt.getAsObject());
-			}
-			stmt.free();
-
-			console.log(`LOADED ${fnam}:`, rows);
-			console.log(rows);
-		} finally {
-			db.close();
-		}
-		console.log("TEST_SQL " + fnam + " TERMINADO");
-		toggle_button(id_load_history, id_butt_load_history);
-	}, true);
 }
 
 function get_sql_js(sqlDir = "../code/sql") {
@@ -3407,5 +3393,44 @@ function get_sql_js(sqlDir = "../code/sql") {
 	);
 
 	return gvar.sql_js;
+}
+
+function add_mysword_verse(bib, vr){
+	const book = gvar.num2book_en[vr.Book];
+	const wd_keys = [book, vr.Chapter];
+	const txt = wd_keys.reduce((acc, kk) => (acc[kk] ??= {}), bib);
+	txt[vr.Verse] = vr.Scripture;
+}
+
+function load_sql_file(dv_chooser){
+	read_local_file(dv_chooser, true, true, async (fnam, fdata) => {
+		console.log(`GOT data of file ${fnam}`);
+
+		const SQL = await get_sql_js();
+		console.log(`GOT SQL`);
+		console.log(SQL);
+		const db = new SQL.Database(new Uint8Array(fdata));
+		console.log(`GOT SQL DB`);
+		console.log(db);
+
+		try {
+			const stmt = db.prepare("SELECT * FROM Bible LIMIT 10");
+			const bib = {};
+
+			while (stmt.step()) {
+				const vr = stmt.getAsObject();
+				add_mysword_verse(bib, vr);
+			}
+			stmt.free();
+
+			console.log(`LOADED ${fnam}`);
+			console.dir(bib, { depth: null, colors: true });
+			//console.log(bib);
+		} finally {
+			db.close();
+		}
+		console.log("TEST_SQL " + fnam + " TERMINADO");
+		toggle_button(id_load_history, id_butt_load_history);
+	});
 }
 
