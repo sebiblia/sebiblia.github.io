@@ -1905,13 +1905,18 @@ async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 		let txt = "";
 		if(mm){
 			const bslash = "\\";
-			const mm2 = `${mm[1].trim()}`;
-			const reg_ex = 	mm2.replace(/\s+/g, `[${bslash}s.,;:!?¿¡'"()]+`);
+			//
+			//(?:$|[${bslash}s.,;:!?¿¡'"()]+)
+			//const mm2 = `${mm[1].trim()}`;
+			const mm2 = `(?:^|[${bslash}s.,;:!?¿¡'"()]+)${mm[1].trim()} `;
+			const reg_ex = 	mm2.replace(/\s+/g, `[${bslash}s.,;:!?¿¡'"()<]+`);
 
-			txt = ` & /${reg_ex}/`;
+			//txt = ` & /${reg_ex}/`;
+			txt = ` & /${reg_ex}${scod}_>/`;
 		}
 		
-		dv_expr.value = `.${sloc_bib} ; ${scod}${txt} & (:loc ; /${scod}/)`;
+		//dv_expr.value = `.${sloc_bib} ; ${scod}${txt} & (:loc ; /${scod}/)`;
+		dv_expr.value = `.${sloc_bib} ; ${scod}${txt}`;
 		await do_select();
 		
 		if(dv_ops.when_remove_fn != null){ dv_ops.when_remove_fn(); }
