@@ -37,9 +37,11 @@ async function read_file_by_lines(file_nm) {
 		const vr = line.split('+');
 		const vid = `${vr[0]}:${vr[1]}:${vr[2]}`
 
-		num2vid[ii] = vid;
-		vid2num[vid] = ii;
-		ii++;
+		if(vid2num[vid] == null){
+			num2vid[ii] = vid;
+			vid2num[vid] = ii;
+			ii++;
+		}
 	}
 	
 	write_file(num2vid, vid2num);
