@@ -6,7 +6,7 @@ import { get_new_dv_under, scroll_to_top, toggle_select_option, get_opt_id,
 
 import { verse_to_min_greek, verse_to_may_greek, verse_to_hebrew, get_text_analysis, make_strong_ref, get_scode_def, get_citation, 
 	get_scode_mutus, get_scode_roots, get_next_scode, get_prev_scode, fill_bibobj_vtxt, fill_bibobj_cit_and_ref, local_scod_bibles, 
-	get_verse_refs, get_socu_text, get_socus_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def,
+	get_verse_refs, get_socu_text, get_socus_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def, loc_to_sloc,
 } from './sf_bible_mgr.js';
 
 import { init_lang, } from './sf_lang_mgr.js';
@@ -1889,6 +1889,7 @@ function get_ocu_options(all_ocus){
 
 async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 	const loc_bib = gvar.biblang.curr_LOC;
+	const sloc_bib = loc_to_sloc[loc_bib];
 	const lang = gvar.bib_lang[loc_bib];
 
 	//const socuid = gvar.lang_occus[lang];
@@ -1904,13 +1905,13 @@ async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 		let txt = "";
 		if(mm){
 			const bslash = "\\";
-			const mm2 = ` ${mm[1].trim()} `;
+			const mm2 = `${mm[1].trim()}`;
 			const reg_ex = 	mm2.replace(/\s+/g, `[${bslash}s.,;:!?¿¡'"()]+`);
 
-			txt = ` & (:loc ; /${reg_ex}/)`;
+			txt = ` & /${reg_ex}/`;
 		}
 		
-		dv_expr.value = scod + txt;
+		dv_expr.value = `.${sloc_bib} ; ${scod}${txt} & (:loc ; /${scod}/)`;
 		await do_select();
 		
 		if(dv_ops.when_remove_fn != null){ dv_ops.when_remove_fn(); }

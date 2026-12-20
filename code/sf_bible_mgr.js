@@ -116,7 +116,7 @@ const stra_text_files = {
 	uRVA : sloc_dir + "STRA_RVA.js",
 };
 
-const loc_to_sloc = {
+export const loc_to_sloc = {
 	RVA: "RVAs",
 	RVAi: "RVAs",
 	RVAs: "RVAs",
