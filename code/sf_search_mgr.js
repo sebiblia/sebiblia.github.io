@@ -1025,7 +1025,7 @@ function toggle_pop_menu(){
 		scroll_to_top(document.getElementById(id_history));
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_history), id_butt_history);
+	toggle_button(id_history, id_butt_history);
 	
 	op = document.createElement("div");
 	op.id = id_butt_books;
@@ -1037,7 +1037,7 @@ function toggle_pop_menu(){
 		scroll_to_top(document.getElementById(id_books));
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_books), id_butt_books);
+	toggle_button(id_books, id_butt_books);
 	
 	op = document.createElement("div");
 	op.classList.add(...pop_butt_cls);
@@ -1060,7 +1060,7 @@ function toggle_pop_menu(){
 		scroll_to_top(document.getElementById(id_examples));
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_examples), id_butt_examples);
+	toggle_button(id_examples, id_butt_examples);
 	
 	op = document.createElement("div");
 	op.classList.add(...pop_butt_cls);
@@ -1081,7 +1081,7 @@ function toggle_pop_menu(){
 		scroll_to_top(document.getElementById(id_variables));
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_variables), id_butt_variables);
+	toggle_button(id_variables, id_butt_variables);
 	
 	op = document.createElement("div");
 	op.id = id_butt_debug;
@@ -1093,7 +1093,7 @@ function toggle_pop_menu(){
 		scroll_to_top(document.getElementById(id_dbg_data));
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_dbg_data), id_butt_debug);
+	toggle_button(id_dbg_data, id_butt_debug);
 	
 	op = document.createElement("div");
 	op.id = id_butt_show_link;
@@ -1105,7 +1105,7 @@ function toggle_pop_menu(){
 		scroll_to_top(document.getElementById(id_show_link));
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_show_link), id_butt_show_link);
+	toggle_button(id_show_link, id_butt_show_link);
 
 	op = document.createElement("div");
 	op.classList.add(...pop_butt_cls);
@@ -1140,7 +1140,7 @@ function toggle_pop_menu(){
 		if(dv_ld != null){ dv_ld.scrollIntoView({ behavior: 'smooth', block: 'center'}); }
 	});
 	dv_pop_men.appendChild(op);
-	toggle_button(document.getElementById(id_load_history), id_butt_load_history);
+	toggle_button(id_load_history, id_butt_load_history);
 	
 	op = document.createElement("div");
 	op.classList.add(...pop_butt_cls);
@@ -1180,9 +1180,10 @@ function get_his_item_htm(itm){
 	return htm;
 }
 
-function toggle_button(dv_ope, id_butt){
+function toggle_button(id_oper_dv, id_butt){
 	const dv_butt = document.getElementById(id_butt);
 	if(dv_butt != null){
+		const dv_ope = document.getElementById(id_oper_dv);
 		if(dv_ope == null){
 			dv_butt.classList.remove("is_top_button_on");
 			dv_butt.classList.add("is_top_button");
@@ -1224,7 +1225,7 @@ function toggle_history_info(toggle_op){
 	const dv_select = document.getElementById(id_select);
 	const dv_to_scroll = null;
 	const dv_ope = toggle_select_option(dv_select, id_history, his_vals, clk_fn, cls_men, cls_itm, dv_to_scroll, toggle_op, right_clk_fn);
-	toggle_button(dv_ope, id_butt_history);
+	toggle_button(id_history, id_butt_history);
 }
 
 function toggle_history_opers(pnt_dv_ops, pnt_dv_opt, pnt_idx_sel){
@@ -1275,7 +1276,7 @@ function toggle_variables_info(toggle_op){
 	const dv_select = document.getElementById(id_select);
 	const dv_to_scroll = null;
 	const dv_ope = toggle_select_option(dv_select, id_variables, all_op, clk_fn, cls_men, cls_itm, dv_to_scroll, toggle_op);
-	toggle_button(dv_ope, id_butt_variables);
+	toggle_button(id_variables, id_butt_variables);
 }
 
 function toggle_books_info(toggle_op){
@@ -1289,7 +1290,7 @@ function toggle_books_info(toggle_op){
 	const cls_itm = ["is_option"];
 	const dv_select = document.getElementById(id_select);
 	const dv_ope = toggle_select_option(dv_select, id_books, abbr, clk_fn, cls_men, cls_itm, null, toggle_op);
-	toggle_button(dv_ope, id_butt_books);
+	toggle_button(id_books, id_butt_books);
 }
 
 function toggle_dbg_info(toggle_op){
@@ -1304,7 +1305,7 @@ function toggle_dbg_info(toggle_op){
 	const dv_select = document.getElementById(id_select);
 	const dv_to_scroll = null;
 	const dv_ope = toggle_select_option(dv_select, id_dbg_data, log, clk_fn, cls_men, cls_itm, dv_to_scroll, toggle_op);
-	toggle_button(dv_ope, id_butt_debug);
+	toggle_button(id_dbg_data, id_butt_debug);
 }
 
 function close_pop_menu() {
@@ -2323,7 +2324,7 @@ function toggle_lang_examples(examples){
 	const dv_select = document.getElementById(id_select);
 	const dv_to_scroll = null;
 	const dv_ope = toggle_select_option(dv_select, id_examples, exam_vals, clk_fn, cls_men, cls_itm, dv_to_scroll, toggle_op);
-	toggle_button(dv_ope, id_butt_examples);
+	toggle_button(id_examples, id_butt_examples);
 }
 
 function upper_first(cad){
@@ -2731,10 +2732,10 @@ function toggle_load_history(){
 	
 	let dv_ld_his = get_new_dv_under(dv_select, id_load_history);
 	if(dv_ld_his == null){
-		toggle_button(dv_ld_his, id_butt_load_history);
+		toggle_button(id_load_history, id_butt_load_history);
 		return null;
 	}
-	toggle_button(dv_ld_his, id_butt_load_history);
+	toggle_button(id_load_history, id_butt_load_history);
 
 	load_history_file(dv_ld_his);
 }
@@ -2832,10 +2833,10 @@ function toggle_show_link(){
 	const dv_select = document.getElementById(id_select);
 	var dv_href = get_new_dv_under(dv_select, id_show_link, "force");
 	if(dv_href == null){
-		toggle_button(dv_href, id_butt_show_link);
+		toggle_button(id_show_link, id_butt_show_link);
 		return;
 	}
-	toggle_button(dv_href, id_butt_show_link);
+	toggle_button(id_show_link, id_butt_show_link);
 	dv_href.classList.add("search_info");
 
 	dv_href.innerHTML = "";
@@ -3294,6 +3295,7 @@ function read_local_file(dv_chooser, onload_fn, is_bin){
 
 	const inp_box = document.createElement("input");
 	inp_box.type = "file";
+	inp_box.accept = is_bin ? ".sqlite,.sqlite3,.db,application/x-sqlite3" : ".json,.txt,application/json";
 	inp_box.classList.add("font_input_local_file");
 	//inp_box.value = "SEBIBLIA_HISTORIA.json";
 	dv_chooser.appendChild(inp_box);
@@ -3310,26 +3312,30 @@ function read_local_file(dv_chooser, onload_fn, is_bin){
 	dv_load.classList.add("is_block", "big_item", "is_button");
 	dv_chooser.appendChild(dv_load);
 
-	dv_load.addEventListener('click', function() {
+	dv_load.addEventListener('click', function(){
 		if((gvar != null) && gvar.skip_click){ return; }
-		if(to_load != ""){
-			const fnam = to_load.name;
-			console.log("READING_local_file=" + fnam);
-			const rdr = new FileReader();
-			rdr.onload = function(ev){
-				try {
-					const fdata = ev.target.result;
-					onload_fn(fnam, fdata);
-				} catch (err){
-					console.error(`CANNOT READ_local_file=${fnam}` + err);
-				}
-			};
+		if(!to_load) { return; }
 
-			//if(! is_bin){
-				rdr.readAsText(to_load);
-			//}
+		const fnam = to_load.name;
+		console.log("READING_local_file=" + fnam);
+
+		const rdr = new FileReader();
+		rdr.onload = async function(ev){
+			try {
+				const fdata = ev.target.result;
+				dv_chooser.remove();
+				await onload_fn(fnam, fdata);
+			} catch (err){
+				toggle_show_message(`${gvar.all_msg.read_local_file_failed} ${fnam}. ${err}`);
+				console.error(`CANNOT READ_local_file=${fnam}` + err);
+			}
+		};
+
+		if(is_bin){
+			rdr.readAsArrayBuffer(to_load);
+		} else {
+			rdr.readAsText(to_load);
 		}
-		dv_chooser.remove();
 	});
 }
 
@@ -3343,5 +3349,6 @@ function load_history_file(dv_chooser){
 			toggle_history_info("keep");
 		}
 		console.log("RECUPERAR " + fnam + " TERMINADO");
+		toggle_button(id_load_history, id_butt_load_history);
 	});
 }

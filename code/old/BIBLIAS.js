@@ -114,6 +114,8 @@ function read_local_file(dv_chooser, onload_fn, is_bin = false) {
 	});
 }
 
+// ==========================================================================================================================================
+
 import initSqlJs from "sql.js"; // o ruta local / ESM build
 
 const SQL = await initSqlJs({

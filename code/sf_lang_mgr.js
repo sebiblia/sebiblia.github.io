@@ -63,6 +63,7 @@ const msg_es = {
 	not_in_trad_ocus: "EN ORIG PERO NO TRAD",
 	scod_total_ocus: "DEL CODIGO",
 	scod_in_orig: "EN ORIG",
+	read_local_file_failed: "NO se pudo leer el archivo",
 };
 
 const msg_en = {
@@ -104,6 +105,7 @@ const msg_en = {
 	not_in_trad_ocus: "IN ORIG BUT NOT TRANSL",
 	scod_total_ocus: "OF CODE",
 	scod_in_orig: "IN ORIG",
+	read_local_file_failed: "CANNOT read the file",
 };
 
 const biblehub_abbr = "bh";
