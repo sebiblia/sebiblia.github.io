@@ -64,6 +64,12 @@ const msg_es = {
 	scod_total_ocus: "DEL CODIGO",
 	scod_in_orig: "EN ORIG",
 	read_local_file_failed: "NO se pudo leer el archivo",
+	bibles_choose: "ESCOJER BIBLIAS",
+	bibles_load: "CARGAR BIBLIAS",
+	bibles_delete_mode: "MODO BORRAR",
+	bibles_choose_mode: "MODO ESCOJER",
+	bibles_ok: "OK",
+	bibles_end_delete: "EJECUTE BORRAR",
 };
 
 const msg_en = {
@@ -106,6 +112,12 @@ const msg_en = {
 	scod_total_ocus: "OF CODE",
 	scod_in_orig: "IN ORIG",
 	read_local_file_failed: "CANNOT read the file",
+	bibles_choose: "CHOOSE BIBLES",
+	bibles_load: "LOAD BIBLES",
+	bibles_delete_mode: "DELETE MODE",
+	bibles_choose_mode: "CHOOSE MODE",
+	bibles_ok: "OK",
+	bibles_end_delete: "EXECUTE DELETE",
 };
 
 const biblehub_abbr = "bh";

@@ -48,6 +48,7 @@ const SUF_SCOD_DEF = "_scod_def";
 const SUF_VERSE_TXT = "_verse_txt";
 const SUF_VERSE_PRE = "_verse_pre";
 
+const id_menus = "id_menus";
 const id_grid_text_analysis = "id_grid_text_analysis";
 const id_home_tit = "id_home_tit";
 const id_pop_menu_sele = "id_pop_menu_sele";
@@ -93,6 +94,13 @@ const id_butt_variables = "id_butt_variables";
 const id_butt_debug = "id_butt_debug";
 const id_butt_show_link = "id_butt_show_link";
 const id_butt_load_history = "id_butt_load_history";
+
+const id_choose_bibles = "id_choose_bibles";
+const id_rx_bibles = "id_rx_bibles";
+const id_loading_bibles = "id_loading_bibles";
+
+const id_bible_choose_mode = 1;
+const id_bible_delete_mode = 2;
 
 const GREEK_PREFIX = "G";
 const SCOD_PREFIX = "[";
@@ -142,8 +150,12 @@ function add_menu(dv_menus, dv_menu, ops_menu, cls_itms){
 
 		const cls_men = ["is_block", "grid_menus_back", "grid_item_all_col"];
 		toggle_select_option(dv_menus, id_crit_sele, all_ops, function(dv_ret, dv_ops, val_sel, idx_sel){
-			set_selec(dv_menu, val_sel);
-			dv_ops.remove();
+			if(dv_menu.selec_option_fn != null){
+				dv_menu.selec_option_fn(dv_menu, dv_ret, dv_ops, val_sel, idx_sel);
+			} else {
+				set_selec(dv_menu, val_sel);
+				dv_ops.remove();
+			}
 		}, cls_men, cls_itms);
 		return;
 	});
@@ -186,7 +198,7 @@ function init_menus(){
 		go_home_sebib();
 	});		
 		
-	const dv_menus = document.getElementById("id_menus");
+	const dv_menus = document.getElementById(id_menus);
 	
 	const dv_old_tes = document.getElementById("id_old_test");
 	dv_old_tes.classList.add("is_match_ot");
@@ -198,6 +210,8 @@ function init_menus(){
 
 	const dv_loc_bib = document.getElementById("id_loc_bib");
 	dv_loc_bib.classList.add("is_match_loc");
+	dv_loc_bib.get_options_fn = loc_bib_get_options;
+	dv_loc_bib.selec_option_fn = loc_bib_selec_option;
 	add_menu(dv_menus, dv_loc_bib, gvar.loc_bible, ["is_option", "is_match_loc"]);
 
 	const dv_tra_txt = document.createElement("div");
@@ -2738,7 +2752,6 @@ function toggle_load_history(){
 	toggle_button(id_load_history, id_butt_load_history);
 
 	load_history_file(dv_ld_his);
-	//load_sql_file(dv_ld_his);
 }
 
 function init_shortcuts(){
@@ -3430,7 +3443,111 @@ function load_sql_file(dv_chooser){
 			db.close();
 		}
 		console.log("TEST_SQL " + fnam + " TERMINADO");
-		toggle_button(id_load_history, id_butt_load_history);
 	});
 }
 
+function loc_bib_selec_option(dv_menu, dv_ret, dv_ops, val_sel, idx_sel){
+	if(val_sel == gvar.all_msg.bibles_choose){
+		dv_ops.remove();
+		toggle_choose_bibles();
+		return;
+	}
+	const cod = get_crit_cod(val_sel);
+	if(cod != null){
+		dv_menu.innerHTML = cod;
+	}
+	dv_ops.remove();
+}
+
+function loc_bib_get_options(base_ops){
+	base_ops.push(gvar.all_msg.bibles_choose);
+}
+
+function toggle_choose_bibles(){
+	const dv_menus = document.getElementById(id_menus);
+
+	let dv_choo_bibs = get_new_dv_under(dv_menus, id_choose_bibles);
+	if(dv_choo_bibs == null){
+		console.log(`dv_choo_bibs == null`);
+		return null;
+	}
+
+	const dv_choo_act = document.createElement("div");
+	const cls_men = ["is_block", "grid_menus_back", "grid_item_all_col"];
+	//dv_choo_act.classList.add("aux_item", "has_border");
+	dv_choo_act.classList.add(...cls_men);
+	dv_choo_bibs.appendChild(dv_choo_act);
+
+	const inp_box = document.createElement("input");
+	inp_box.id = id_rx_bibles;
+	inp_box.classList.add("aux_item");
+	inp_box.value = "";
+	inp_box.type = "text";
+	dv_choo_act.appendChild(inp_box);
+	inp_box.focus();
+
+	inp_box.addEventListener('keydown', async function(ev) {
+		if(ev.key === "Enter"){
+			ev.stopPropagation();
+			console.log(`CODE HERE SHOW ONLY REGEX BIBLE NAMES`);
+		}
+	});
+
+	const dv_load = document.createElement("div");
+	dv_load.innerHTML = gvar.all_msg.bibles_load;
+	dv_load.classList.add("is_option");
+	dv_choo_act.appendChild(dv_load);
+
+	dv_load.addEventListener('click', function() {
+		if((gvar != null) && gvar.skip_click){ return; }
+		console.log(`CODE HERE LOAD BIBLES`);
+		let dv_loading = get_new_dv_under(dv_choo_act, id_loading_bibles);
+		if(dv_loading == null){
+			return null;
+		}
+		load_sql_file(dv_loading);
+	});
+
+	const dv_delete = document.createElement("div");
+	dv_delete.innerHTML = gvar.all_msg.bibles_delete_mode;
+	dv_delete.classList.add("is_option");
+	dv_choo_act.appendChild(dv_delete);
+
+	const dv_ok = document.createElement("div");
+	dv_ok.innerHTML = gvar.all_msg.bibles_ok;
+	dv_ok.choo_mode = id_bible_choose_mode;
+	dv_ok.classList.add("is_option");
+	dv_choo_act.appendChild(dv_ok);
+
+	dv_delete.addEventListener('click', function() {
+		if((gvar != null) && gvar.skip_click){ return; }
+		toggle_choose_mode(dv_delete, dv_ok);
+		console.log(`CODE HERE DELETE BIBLES`);
+	});
+
+	dv_ok.addEventListener('click', function() {
+		if((gvar != null) && gvar.skip_click){ return; }
+		console.log(`CODE HERE OK CHOOSE BIBLES`);
+		dv_choo_bibs.remove();
+	});
+
+	inp_box.scrollIntoView({ behavior: 'smooth'});
+
+	const dv_all_loaded = document.createElement("div");
+	dv_all_loaded.innerHTML = "AQUI PONGO LAS BIBLIAS CARGADAS";
+	dv_all_loaded.classList.add("aux_item", "has_border");
+	dv_choo_bibs.appendChild(dv_all_loaded);
+
+}
+
+function toggle_choose_mode(dv_delete, dv_ok){
+	if(dv_ok.choo_mode == id_bible_delete_mode){
+		dv_ok.choo_mode = id_bible_choose_mode;
+		dv_ok.innerHTML = gvar.all_msg.bibles_ok;
+		dv_delete.innerHTML = gvar.all_msg.bibles_delete_mode;
+	} else {
+		dv_ok.choo_mode = id_bible_delete_mode;
+		dv_ok.innerHTML = gvar.all_msg.bibles_end_delete;
+		dv_delete.innerHTML = gvar.all_msg.bibles_choose_mode;
+	}
+}
