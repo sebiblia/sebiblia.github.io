@@ -1,8 +1,8 @@
 
 
-# Manual de [ComaBilia.Com](https://www.comabiblia.com)
+# Manual de [ComaBiblia.Com](https://www.comabiblia.com)
 
-La aplicación [ComaBilia.Com](https://www.comabiblia.com) permite el **ESTUDIO** de la **BIBLIA** en sus **IDIOMAS ORIGINALES** (hebreo y griego) **SIN NECESIDAD de HABLARLOS** porque esta diseñada para facilitar la **BUSQUEDA y NAVEGACION** de los textos en los idiomas ORIGINALES (hebreo y griego) pero **LEYENDO en el idioma TRADUCIDO** (Español o Inglés), usando fundamentalmente **[codigos Strong](#codigo-strong)** que con solo **HACER CLICK** y **sin memorizarlos** pueden hacer busquedas sobre los textos escritos en hebreo y griego para luego LEER los resultados de la busqueda en el idioma traducido de preferencia. 
+La aplicación [ComaBiblia.Com](https://www.comabiblia.com) permite el **ESTUDIO** de la **BIBLIA** en sus **IDIOMAS ORIGINALES** (hebreo y griego) **SIN NECESIDAD de HABLARLOS** porque esta diseñada para facilitar la **BUSQUEDA y NAVEGACION** de los textos en los idiomas ORIGINALES (hebreo y griego) pero **LEYENDO en el idioma TRADUCIDO** (Español o Inglés), usando fundamentalmente **[codigos Strong](#codigo-strong)** que con solo **HACER CLICK** y **sin memorizarlos** pueden hacer busquedas sobre los textos escritos en hebreo y griego para luego LEER los resultados de la busqueda en el idioma traducido de preferencia. 
 
 Las condiciones de busqueda son muy flexibles y configurables. Esto se logra mediante un pequeño [lenguaje computacional](#lenguaje-biblang) que se puede **APRENDER sobre la MARCHA**. El lenguaje calcula conjuntos de versiculos y los despliega. Haga click sobre cada ejemplo de los **EJEMPLOS** que encuentra en el menu superior derecho (tres rayas) para empezar a entender lo que se puede hacer. La navegación se logra con varios **menus desplegables** que se activan haciendo click sobre los textos de cada versiculo y que abren diferentes opciones de busquedas automaticas con solo hacer un click.
 

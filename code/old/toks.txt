@@ -40,3 +40,8 @@ bib_expr := {regex} <bib_cit> (bib_expr)[=nom] .3 .5 .10 .100 .all .txt .gre .he
 <TAB
 .TAB
 +TAB
+
+
+	v1 = (2co.5:1-4|jua.2:19|fil.3:20-21)!2co.5:3; v1; .f:Ultra:cgg:1.2em ;( v1 & vida|eterna|levantare|gloria|celestial); .f:Nosifer:1.2em:#cyan ; v1 & deshiciere|gemimos ; .f:#lightcoral:1.3em;v1&(tabernáculo|casa|templo|habitación|cuerpo|vivienda)
+
+v1 = (2co.5:1-4|jua.2:19|fil.3:20-21) ! 2co.5:3; v1; .f:Nosifer:1.2em:#cyan ; v1 & deshiciere|gemimos

@@ -239,14 +239,14 @@ export class ExpressionParser {
 		if((tokens.length > 0) && is_verse_id(tok)){
 			if(DEBUG_TOKENIZE){ console.log(`push_tok. SPECIAL CASE tok=${tok}`); }
 			const lst = tokens[tokens.length - 1];
-			const tok3 = lst + tok;
+			/*const tok3 = lst + tok;
 			const cit3 = parse_citation(tok3);
 			if(cit3){
 				if(DEBUG_TOKENIZE){ console.log(`push_tok. MATCHED SPECIAL CASE tok3=${tok3}`); }
 				tokens.pop();
 				tokens.push(tok3);
 				return;
-			}
+			}*/
 			const tok2 = lst + '.' + tok;
 			const cit2 = parse_citation(tok2);
 			if(cit2){

@@ -416,40 +416,40 @@ const num2abbr_es = {
 };
 
 const old_crit_txt_en = {
-	WLC: "W. Leningrad Codex OSHB v. (WLC)",
-	ALE: "Aleppo (ALE)",
-	TKH: "Tanakh (TKH)",
-	LXX: "Septuagint Analitical v. (LXX)",
+	WLC: "(WLC) W. Leningrad Codex OSHB",
+	ALE: "(ALE) Aleppo",
+	TKH: "(TKH) Tanakh",
+	LXX: "(LXX) Septuagint Analitical",
 };
 
 const old_crit_txt_es = {
-	WLC: "Codex Leningrado W. v. OSHB (WLC)",
-	ALE: "Aleppo (ALE)",
-	TKH: "Tanakh (TKH)",
-	LXX: "Septuaginta v. Analitica (LXX)",
+	WLC: "(WLC) Codex Leningrado W. v. OSHB ",
+	ALE: "(ALE) Aleppo",
+	TKH: "(TKH) Tanakh",
+	LXX: "(LXX) Septuaginta v. Analitica",
 };
 
 const new_crit_txt_en = {
-	BYZ: "Byzantine Text (BYZ)",
-	TR: "Textus Receptus (TR)",
-	WH: "Wescott and Hort Text (WH)",
-	NES: "Nestle 1904 Text (NES)",
+	BYZ: "(BYZ) Byzantine Text",
+	TR: "(TR) Textus Receptus",
+	WH: "(WH) Wescott and Hort Text",
+	NES: "(NES) Nestle 1904 Text",
 };
 
 const new_crit_txt_es = {
-	BYZ: "Texto Bisantino (BYZ)",
-	TR: "Textus Receptus (TR)",
-	WH: "Texto Wescott and Hort (WH)",
-	NES: "Texto Nestle 1904 (NES)",
+	BYZ: "(BYZ) Texto Bisantino",
+	TR: "(TR) Textus Receptus",
+	WH: "(WH) Texto Wescott and Hort",
+	NES: "(NES) Texto Nestle 1904",
 };
 
 const loc_bible_nams = {
-	RVA: "Reina-Valera 1909 (RVA)",
-	RVAs: "RVA con codigos Strong (RVAs)",
-	KJV: "King James Bible (KJV)",
-	KJVs: "KJV with Strong Codes (KJVs)",
-	SBLM: "Sagrada Biblia Libre para el Mundo (SBLM)",
-	WEB: "World Estandard Bible (WEB)",
+	RVA: "(RVA) Reina-Valera 1909",
+	RVAs: "(RVAs) RVA con codigos Strong",
+	KJV: "(KJV) King James Bible",
+	KJVs: "(KJVs) KJV with Strong Codes",
+	SBLM: "(SBLM) Sagrada Biblia Libre para el Mundo",
+	WEB: "(WEB) World Estandard Bible",
 };
 
 const is_strong_bib = {
@@ -483,13 +483,13 @@ const out_txt_es = {
 };
 
 const tra_txt = {
-	"1": "Unified from KJVs (uKJV)",
-	"2": "Unificada de la RVAs (uRVA)",
-	"3": "BH English (Ben)",
-	"4": "BH Inglés -> Español (B2es)",
-	"5": "English Strong code def (Sen)",
-	"6": "Def. Español del Código Strong (Ses)",
-	"7": "Bib tra. only for KJVs and RVAs (SBIB)",
+	"1": "(uKJV) Unified from KJVs",
+	"2": "(uRVA) Unificada de la RVAs",
+	"3": "(Ben) BH English",
+	"4": "(B2es) BH Inglés -> Español",
+	"5": "(Sen) English Strong code def",
+	"6": "(Ses) Def. Español del Código Strong",
+	"7": "(SBIB) Bib tra. only for KJVs and RVAs",
 };
 
 const bib_lang = {

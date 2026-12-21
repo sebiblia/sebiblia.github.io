@@ -14,6 +14,9 @@ import { init_biblang, eval_biblang_command, set_biblang_conf, verse_disp, get_t
 	conf_to_mini, mini_to_conf, encode_mini, decode_mini, OT_nams, NT_nams, LOC_nams, add_dbg_log, 
 } from './sf_biblang_mgr.js'
 
+import { DB_NAME, STORE_NAMES, open_db, write_db_obj, read_db_obj, delete_db_obj, list_store_ids, list_db_stores,
+	list_dbs_and_versions,
+} from './sf_db_mgr.js';
 
 const DEBUG_FILL_VERSES = false;
 const DEBUG_TEXT_ANA = false;
@@ -30,7 +33,7 @@ const DEBUG_FORMAT = false;
 const DEBUG_MOUSE = false;
 const DEBUG_HISTORY = false;
 const DEBUG_SET_CSS = false;
-const DEBUG_TXTA_STGS = true;
+const DEBUG_TXTA_STGS = false;
 
 const WITH_AUX_BUTTON = false;
 
@@ -98,6 +101,7 @@ const id_butt_load_history = "id_butt_load_history";
 const id_choose_bibles = "id_choose_bibles";
 const id_rx_bibles = "id_rx_bibles";
 const id_loading_bibles = "id_loading_bibles";
+const id_loaded_bibles = "id_loaded_bibles";
 
 const id_bible_choose_mode = 1;
 const id_bible_delete_mode = 2;
@@ -117,6 +121,7 @@ const tab_txt = "TAB";
 const id_crit_sele = "id_crit_sele";
 const id_expression = "id_expression";
 
+//const crit_regex = /[^(]*\(([^)]+)\).*/;
 const crit_regex = /[^(]*\(([^)]+)\).*/;
 
 function get_crit_cod(val_sel){
@@ -1696,7 +1701,6 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 	return dv_togg;
 }
 
-/*
 function cmp_ocurrence(oc1, oc2){
 	const dd = (oc1.idx - oc2.idx);
 	if(dd != 0){ return dd; }
@@ -1704,7 +1708,7 @@ function cmp_ocurrence(oc1, oc2){
 	const l1 = oc1.lng;
 	const l2 = oc2.lng;
 	return (l2 - l1);
-}*/
+}
 
 function insert_tag(htm, pos, tag){
 	if(pos < htm.lpos){
@@ -1722,7 +1726,7 @@ function insert_tag(htm, pos, tag){
 
 function insert_all_tags(vs_txt, vs_ocu, cls, bibobj){
 	const bk_num = bibobj.book;
-	//const sorted_ocu = vs_ocu.sort(cmp_ocurrence);
+	const sorted_ocu = vs_ocu.sort(cmp_ocurrence); 	// IMPORTANTISIMO. No quitar. Evita errores en insert_tag.
 
 	const ini_tag = `<span class="${cls}">`;
 	const ini_ot = `<span class="is_match_ot">`;
@@ -1731,9 +1735,18 @@ function insert_all_tags(vs_txt, vs_ocu, cls, bibobj){
 	
 	let htm = { txt: vs_txt, disp: 0, lpos: 0, };
 	let ii = 0;
+	if(DEBUG_INSERT_TAGS){ console.log("insert_all_tags. vs_ocu="); console.log(vs_ocu); }
+	if(DEBUG_INSERT_TAGS){ console.log(`insert_all_tags. vs_txt=${vs_txt}`); }
+
 	for(; ii < vs_ocu.length; ii++){
 		const ocu = vs_ocu[ii];
 		if(ocu.lng < 1){ continue; }
+
+		if(DEBUG_INSERT_TAGS){
+			const osub = vs_txt.substring(ocu.idx, ocu.idx+ocu.lng);
+			console.log(`insert_all_tags. idx=${ocu.idx} lng=${ocu.lng} txt_ocu='${osub}'`);
+		}
+
 		let ini_tg = ini_tag;
 		if(ocu.is_stg){ 
 			if(bk_num > 39){
@@ -3032,7 +3045,9 @@ function calc_din_class(fmt_str, def_cls){
 	if(DEBUG_FORMAT){ console.log(`calc_class_def clasname= ${nm_cls}`); }
 	
 	const fobj = calc_format_obj(arr_fmt);
+
 	const cls_def = calc_class_def(nm_cls, fobj);
+	if(DEBUG_FORMAT){ console.log(`DEFINING STYLE= ${cls_def}`); }
 	
 	const nw_style = document.createElement('style');
 	nw_style.innerHTML = cls_def;	
@@ -3525,10 +3540,11 @@ function toggle_choose_bibles(){
 		console.log(`CODE HERE DELETE BIBLES`);
 	});
 
-	dv_ok.addEventListener('click', function() {
+	dv_ok.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		console.log(`CODE HERE OK CHOOSE BIBLES`);
 		dv_choo_bibs.remove();
+		await test_indexedDB();
 	});
 
 	inp_box.scrollIntoView({ behavior: 'smooth'});
@@ -3551,3 +3567,40 @@ function toggle_choose_mode(dv_delete, dv_ok){
 		dv_delete.innerHTML = gvar.all_msg.bibles_choose_mode;
 	}
 }
+
+async function test_indexedDB(){
+	const dbs = await list_dbs_and_versions();
+	console.log(dbs);
+	const exists = Array.isArray(dbs) && dbs.some((d) => d.name === DB_NAME);
+	if(! exists){
+		const db = await open_db();
+		console.log(db);
+	} else {
+		console.log(DB_NAME + " YA ESTA CREADA");
+		let err1 = false;
+		try {
+			await write_db_obj("DAT_JOSE", { nom: "jose", ced:"79523732", sub: { nom: "pedro", mas:"otra", menos: 40, }, hijos: 0, });
+		} catch(err) {
+			console.error(`COUD NOT ADD "DAT_JOSE" to ${DB_NAME}`, err);
+			err1 = true;;
+		}
+		let err2 = false;
+		if(err1){
+			try {
+				const obj = await read_db_obj("DAT_JOSE");
+				console.log(obj);
+				console.log(obj.data);
+			} catch(err){
+				console.error(`COUD NOT READ "DAT_JOSE" from ${DB_NAME}`, err);
+				err2 = true;;
+			}
+			try {
+				await delete_db_obj("DAT_JOSE");
+			} catch(err){
+				console.error(`COUD NOT DELETE "DAT_JOSE" from ${DB_NAME}`, err);
+				err2 = true;;
+			}
+		}
+	}
+}
+
