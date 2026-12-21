@@ -856,8 +856,18 @@ function set_bib(inbib){
 	return false;
 }
 
-//const regex_verse = /^\d+:\d+:\d+$/;
-const regex_verse = /^\d/;
+const regex_posible_verse = /^\.?\d/;
+
+export function is_posible_verse(tm){
+	const matches = tm.match(regex_posible_verse);
+	if(matches){
+		return true;
+	}
+	return false;
+}
+
+
+const regex_verse = /^\d+:\d+:\d+$/;
 
 export function is_verse_id(tm){
 	const matches = tm.match(regex_verse);	
@@ -896,8 +906,14 @@ function get_book_num(nm){
 	return num;
 }
 
+const regex_book_start = /^[123a-z]/;
+
 function is_book_name(nam){
 	const nm = nam.toLowerCase();
+	const matches = nm.match(regex_book_start);
+	if(! matches){
+		return false;
+	}
 	let num = get_book_num(nm);
 	if(num != null){ return num; }
 

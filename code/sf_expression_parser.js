@@ -4,7 +4,7 @@ THIS CODE IS BASED ON PACKAGE ExpressionParser
 IT HAS SOME ADAPTATIONS
 */
 
-import { is_verse_id, parse_citation, } from './sf_biblang_mgr.js';
+import { is_posible_verse, parse_citation, } from './sf_biblang_mgr.js';
 
 const DEBUG_EV_RPN = false;
 const DEBUG_EV_TNK = false;
@@ -236,17 +236,17 @@ export class ExpressionParser {
     }
     // JLQ. ADAPTATION SPECIAL CASE FOR COMMON ERROR
     push_tok(tokens, tok){
-		if((tokens.length > 0) && is_verse_id(tok)){
+		if((tokens.length > 0) && is_posible_verse(tok)){
 			if(DEBUG_TOKENIZE){ console.log(`push_tok. SPECIAL CASE tok=${tok}`); }
 			const lst = tokens[tokens.length - 1];
-			/*const tok3 = lst + tok;
+			const tok3 = lst + tok;
 			const cit3 = parse_citation(tok3);
 			if(cit3){
 				if(DEBUG_TOKENIZE){ console.log(`push_tok. MATCHED SPECIAL CASE tok3=${tok3}`); }
 				tokens.pop();
 				tokens.push(tok3);
 				return;
-			}*/
+			}
 			const tok2 = lst + '.' + tok;
 			const cit2 = parse_citation(tok2);
 			if(cit2){
