@@ -1726,7 +1726,7 @@ function insert_tag(htm, pos, tag){
 
 function insert_all_tags(vs_txt, vs_ocu, cls, bibobj){
 	const bk_num = bibobj.book;
-	const sorted_ocu = vs_ocu.sort(cmp_ocurrence); 	// IMPORTANTISIMO. No quitar. Evita errores en insert_tag.
+	vs_ocu.sort(cmp_ocurrence); 	// IMPORTANTISIMO. No quitar. Evita errores en insert_tag.
 
 	const ini_tag = `<span class="${cls}">`;
 	const ini_ot = `<span class="is_match_ot">`;
