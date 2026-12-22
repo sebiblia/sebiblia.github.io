@@ -107,6 +107,9 @@ const id_loaded_bibles = "id_loaded_bibles";
 const id_bible_choose_mode = 1;
 const id_bible_delete_mode = 2;
 
+const MYSWORD_KIND = "MYSWORD_KIND";
+const MYBIBLE_KIND = "MYBIBLE_KIND";
+
 const GREEK_PREFIX = "G";
 const SCOD_PREFIX = "[";
 const SCOD_SUFIX = "]";
@@ -567,6 +570,8 @@ export async function start_srch_mgr(curr_lang){
 	}
 	init_handlers();
 	init_shortcuts();
+
+	sync_local_bibs();
 	
 	const conf = set_search_from_url();
 	if(conf != null){
@@ -1352,11 +1357,17 @@ function read_storage_state(){
 			//gvar.biblang.his_idx_pop = stat.hist.length - 1;
 			gvar.biblang.his_idx_pop = null;
 		}
+		if(stat.local_bibs != null){
+			gvar.local_bibs = stat.local_bibs;
+		}
 	}
 }
 
 function write_storage_state(){
 	let stat = {};
+	if(gvar.local_bibs != null){
+		stat.local_bibs = gvar.local_bibs;
+	}
 	if(gvar.biblang.history != null){
 		stat.hist = gvar.biblang.history;
 	}
@@ -3385,12 +3396,23 @@ function read_local_file(dv_chooser, is_bin, is_mul, onload_fn){
 	});
 }
 
-function read_buff(to_load, is_bin) {
+function read_buff(to_load, is_bin, pbar) {
 	return new Promise((resolve, reject) => {
 		const rdr = new FileReader();
-		rdr.onload = () => resolve(rdr.result);
+
+		rdr.onprogress = (ev) => {
+			if(ev.lengthComputable && (ev.total > 0) && (pbar != null)){
+				pbar.value = (ev.loaded / ev.total);
+			}
+		};
+
+		rdr.onload = () => {
+			if(pbar != null){ pbar.value = 1; }
+			resolve(rdr.result);
+		};
 		rdr.onerror = () => reject(rdr.error);
 		rdr.onabort = () => reject(new Error("FileReader aborted"));
+
 		if(is_bin){
 			rdr.readAsArrayBuffer(to_load);
 		} else {
@@ -3424,13 +3446,6 @@ function get_sql_js(sqlDir = "../code/sql") {
 	return gvar.sql_js;
 }
 
-function add_mysword_verse(bib, vr){
-	const book = gvar.num2book_en[vr.Book];
-	const wd_keys = [book, vr.Chapter];
-	const txt = wd_keys.reduce((acc, kk) => (acc[kk] ??= {}), bib);
-	txt[vr.Verse] = vr.Scripture;
-}
-
 function get_local_bible_info(db){
 	const info = {};
 	if(DEBUG_LOAD_LOCAL_BIBLE){
@@ -3456,7 +3471,7 @@ function get_local_bible_info(db){
 			}
 		}
 		stmt.free();
-		info.kind = "MYBIBLE";
+		info.kind = MYBIBLE_KIND;
 		return info;
 	} catch (err){
 		console.error(err);
@@ -3482,7 +3497,7 @@ function get_local_bible_info(db){
 			}
 		}
 		stmt.free();
-		info.kind = "MYSWORD";
+		info.kind = MYSWORD_KIND;
 		return info;
 	} catch (err){
 		console.error(err);
@@ -3493,23 +3508,70 @@ function get_local_bible_info(db){
 	return info;
 }
 
+function add_mysword_verse(bib, vr){
+	const book = gvar.num2book_en[vr.Book];
+	const wd_keys = [book, vr.Chapter];
+	const txt = wd_keys.reduce((acc, kk) => (acc[kk] ??= {}), bib);
+	txt[vr.Verse] = vr.Scripture;
+}
+
 function get_mysword_bible(db){
-	const stmt = db.prepare("SELECT * FROM Bible LIMIT 10");
-	const bib = {};
-
-	while (stmt.step()) {
-		const vr = stmt.getAsObject();
-		add_mysword_verse(bib, vr);
+	let limit = "";
+	if(DEBUG_LOAD_LOCAL_BIBLE){
+		limit = " LIMIT 10";
 	}
-	stmt.free();
+	const bib = {};
+	try {
+		const stmt = db.prepare(`SELECT * FROM Bible${limit}`);
 
-	console.log(`LOADED ${fnam}`);
-	console.dir(bib, { depth: null, colors: true });
+		while (stmt.step()) {
+			const vr = stmt.getAsObject();
+			add_mysword_verse(bib, vr);
+		}
+		stmt.free();
+
+		//console.dir(bib, { depth: null, colors: true });
+	} catch(err){
+		console.error(err);
+	}
+	return bib;
+}
+
+function add_mybible_verse(bib, vr){
+	const book_num = gvar.mybibnum2num[vr.book_number];
+	const book = gvar.num2book_en[book_num];
+	const wd_keys = [book, vr.chapter];
+	const txt = wd_keys.reduce((acc, kk) => (acc[kk] ??= {}), bib);
+	txt[vr.verse] = vr.text;
+}
+
+function get_mybible_bible(db){
+	let limit = "";
+	if(DEBUG_LOAD_LOCAL_BIBLE){
+		limit = " LIMIT 10";
+	}
+	const bib = {};
+	try {
+		const stmt = db.prepare(`SELECT * FROM verses${limit}`);
+
+		while (stmt.step()) {
+			const vr = stmt.getAsObject();
+			add_mybible_verse(bib, vr);
+		}
+		stmt.free();
+
+	} catch(err){
+		console.error(err);
+	}
+	return bib;
 }
 
 function load_local_sql_bible(dv_chooser){
 	read_local_file(dv_chooser, true, true, async (fnam, fdata) => {
 		console.log(`GOT data of file ${fnam}`);
+
+		if(gvar.local_bibs == null){ gvar.local_bibs = {}; }
+		gvar.local_bibs[fnam] = {};
 
 		const SQL = await get_sql_js();
 		const db = new SQL.Database(new Uint8Array(fdata));
@@ -3517,6 +3579,22 @@ function load_local_sql_bible(dv_chooser){
 		try {
 			const info = get_local_bible_info(db);
 			info.fname = fnam;
+			gvar.local_bibs[fnam] = info;
+
+			let bib = null;
+			if(info.kind == MYSWORD_KIND){
+				bib = get_mysword_bible(db);
+				console.log(`LOADED MYSWORD BIBLE ${fnam}`);
+			}
+			if(info.kind == MYBIBLE_KIND){
+				bib = get_mybible_bible(db);
+				console.log(`LOADED MYBIBLE BIBLE ${fnam}`);
+			}
+
+			if(bib != null){
+				await write_db_obj(fnam, bib);
+			}
+
 			console.log("GOT_MODULE_INFO");
 			console.log(info);
 			//console.log(bib);
@@ -3647,3 +3725,27 @@ async function test_indexedDB(){
 	}
 }
 
+async function sync_local_bibs(){
+	const all_ids = await list_store_ids();
+	if(all_ids == null){
+		return;
+	}
+	if(gvar.local_bibs == null){ gvar.local_bibs = {}; }
+	let ii = 0;
+	const all_keys = Object.keys(gvar.local_bibs);
+	for(ii = 0; ii < all_keys.length; ii++){
+		const bibid = all_keys[ii];
+		if(all_ids[ii] == null){
+			delete gvar.local_bibs[bibid];
+		}
+	}
+	for(ii = 0; ii < all_ids.length; ii++){
+		const bibid = all_ids[ii];
+		if(gvar.local_bibs[bibid] == null){
+			const locbib = await read_db_obj(bibid);
+			if(locbib.info != null){
+				gvar.local_bibs[bibid] = JSON.parse(JSON.stringify(locbib.info));
+			}
+		}
+	}
+}

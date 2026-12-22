@@ -1,0 +1,13 @@
+<script type="module">
+import * as srch_mgr from '../code/sf_search_mgr.js';
+
+function boot() {
+	srch_mgr.start_srch_mgr('en');
+}
+
+if (document.readyState === 'complete') {
+	boot();
+} else {
+	window.addEventListener('load', boot, { once: true });
+}
+</script>
