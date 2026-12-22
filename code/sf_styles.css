@@ -100,6 +100,7 @@ h1, h2, h3, h4, h5, h6 {
 .icon-clock::before { content: "\00A8"; }
 .icon-more::before { content: "\00B6"; }
 .icon-less::before { content: "\00B7"; }
+.icon-edit::before { content: "\00B8"; }
 
 .hebreo:lang(he) { direction: rtl; }
 .griego:lang(el) { direction: ltr; }
@@ -963,4 +964,21 @@ a.ref_joseluisquiroga:visited {
 	font-family: Cinzel_font;
 }
 
+.local_bible_info {
+	color: #ffffff;
+	background-color: #864300;
+	display: inline-block;
+	flex-grow: 100;
+	margin: 1vh;
+}
+
+.local_bible_selected {
+	color: #ffffff;
+	background-color: #005500;
+}
+
+.local_bible_sel_del {
+	color: #ffffff;
+	background-color: #9d0000;
+}
 
