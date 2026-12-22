@@ -34,6 +34,7 @@ const DEBUG_MOUSE = false;
 const DEBUG_HISTORY = false;
 const DEBUG_SET_CSS = false;
 const DEBUG_TXTA_STGS = false;
+const DEBUG_LOAD_LOCAL_BIBLE = false;
 
 const WITH_AUX_BUTTON = false;
 
@@ -3430,29 +3431,94 @@ function add_mysword_verse(bib, vr){
 	txt[vr.Verse] = vr.Scripture;
 }
 
-function load_sql_file(dv_chooser){
+function get_local_bible_info(db){
+	const info = {};
+	if(DEBUG_LOAD_LOCAL_BIBLE){
+		info.rows = [];
+	}
+	try {
+		const stmt = db.prepare("SELECT * FROM info");
+
+		while (stmt.step()) {
+			const vr = stmt.getAsObject();
+
+			if(DEBUG_LOAD_LOCAL_BIBLE){
+				info.rows.push(vr);
+				console.log("GOT MYBIBLE vr");
+				console.log(vr);
+			}
+
+			if((typeof vr.name === 'string') && (vr.name.toLowerCase() == "description")){
+				info.description = vr.value;
+			}
+			if((typeof vr.name === 'string') && (vr.name.toLowerCase() == "language")){
+				info.language = vr.value;
+			}
+		}
+		stmt.free();
+		info.kind = "MYBIBLE";
+		return info;
+	} catch (err){
+		console.error(err);
+	};
+
+	try {
+		const stmt = db.prepare("SELECT * FROM Details");
+
+		while (stmt.step()) {
+			const vr = stmt.getAsObject();
+
+			if(DEBUG_LOAD_LOCAL_BIBLE){
+				info.rows.push(vr);
+				console.log("GOT MYSWORD vr");
+				console.log(vr);
+			}
+
+			if(typeof vr.Description === 'string'){
+				info.description = vr.Description;
+			}
+			if(typeof vr.Language === 'string'){
+				info.language = vr.Language;
+			}
+		}
+		stmt.free();
+		info.kind = "MYSWORD";
+		return info;
+	} catch (err){
+		console.error(err);
+	};
+
+	console.error(`IS NOT A VALID MODULE`);
+	throw new Error("IS NOT A VALID MODULE");
+	return info;
+}
+
+function get_mysword_bible(db){
+	const stmt = db.prepare("SELECT * FROM Bible LIMIT 10");
+	const bib = {};
+
+	while (stmt.step()) {
+		const vr = stmt.getAsObject();
+		add_mysword_verse(bib, vr);
+	}
+	stmt.free();
+
+	console.log(`LOADED ${fnam}`);
+	console.dir(bib, { depth: null, colors: true });
+}
+
+function load_local_sql_bible(dv_chooser){
 	read_local_file(dv_chooser, true, true, async (fnam, fdata) => {
 		console.log(`GOT data of file ${fnam}`);
 
 		const SQL = await get_sql_js();
-		console.log(`GOT SQL`);
-		console.log(SQL);
 		const db = new SQL.Database(new Uint8Array(fdata));
-		console.log(`GOT SQL DB`);
-		console.log(db);
 
 		try {
-			const stmt = db.prepare("SELECT * FROM Bible LIMIT 10");
-			const bib = {};
-
-			while (stmt.step()) {
-				const vr = stmt.getAsObject();
-				add_mysword_verse(bib, vr);
-			}
-			stmt.free();
-
-			console.log(`LOADED ${fnam}`);
-			console.dir(bib, { depth: null, colors: true });
+			const info = get_local_bible_info(db);
+			info.fname = fnam;
+			console.log("GOT_MODULE_INFO");
+			console.log(info);
 			//console.log(bib);
 		} finally {
 			db.close();
@@ -3520,7 +3586,7 @@ function toggle_choose_bibles(){
 		if(dv_loading == null){
 			return null;
 		}
-		load_sql_file(dv_loading);
+		load_local_sql_bible(dv_loading);
 	});
 
 	const dv_delete = document.createElement("div");
@@ -3550,7 +3616,7 @@ function toggle_choose_bibles(){
 	inp_box.scrollIntoView({ behavior: 'smooth'});
 
 	const dv_all_loaded = document.createElement("div");
-	dv_all_loaded.innerHTML = "AQUI PONGO LAS BIBLIAS CARGADAS";
+	dv_all_loaded.innerHTML = gvar.all_msg.bibles_not_any;
 	dv_all_loaded.classList.add("aux_item", "has_border");
 	dv_choo_bibs.appendChild(dv_all_loaded);
 
@@ -3569,38 +3635,15 @@ function toggle_choose_mode(dv_delete, dv_ok){
 }
 
 async function test_indexedDB(){
-	const dbs = await list_dbs_and_versions();
-	console.log(dbs);
-	const exists = Array.isArray(dbs) && dbs.some((d) => d.name === DB_NAME);
-	if(! exists){
-		const db = await open_db();
-		console.log(db);
-	} else {
-		console.log(DB_NAME + " YA ESTA CREADA");
-		let err1 = false;
-		try {
-			await write_db_obj("DAT_JOSE", { nom: "jose", ced:"79523732", sub: { nom: "pedro", mas:"otra", menos: 40, }, hijos: 0, });
-		} catch(err) {
-			console.error(`COUD NOT ADD "DAT_JOSE" to ${DB_NAME}`, err);
-			err1 = true;;
-		}
-		let err2 = false;
-		if(err1){
-			try {
-				const obj = await read_db_obj("DAT_JOSE");
-				console.log(obj);
-				console.log(obj.data);
-			} catch(err){
-				console.error(`COUD NOT READ "DAT_JOSE" from ${DB_NAME}`, err);
-				err2 = true;;
-			}
-			try {
-				await delete_db_obj("DAT_JOSE");
-			} catch(err){
-				console.error(`COUD NOT DELETE "DAT_JOSE" from ${DB_NAME}`, err);
-				err2 = true;;
-			}
-		}
+	const all_ids = await list_store_ids();
+	console.log("all_ids=");
+	console.log(all_ids);
+
+	try {
+		await write_db_obj("DAT_JOSE", { nom: "jose", ced:"79523732", sub: { nom: "pedro", mas:"otra", menos: 40, }, hijos: 0, });
+		await write_db_obj("DAT_PEDRO", { nom: "juana", sub: { nom: "nieto", mas:"hija" }, abuelos: 2, });
+	} catch(err) {
+		console.error(`COUD NOT ADD OBJECT to ${DB_NAME}`, err);
 	}
 }
 

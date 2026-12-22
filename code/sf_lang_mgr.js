@@ -70,6 +70,7 @@ const msg_es = {
 	bibles_choose_mode: "MODO ESCOJER",
 	bibles_ok: "OK",
 	bibles_end_delete: "EJECUTE BORRAR",
+	bibles_not_any: "NO HAY BIBLIAS CARGADAS. CARGE modulos MySword (Sqlite), MyBible (Sqlite), o ComaBiblia (JSON).",
 };
 
 const msg_en = {
@@ -118,6 +119,7 @@ const msg_en = {
 	bibles_choose_mode: "CHOOSE MODE",
 	bibles_ok: "OK",
 	bibles_end_delete: "EXECUTE DELETE",
+	bibles_not_any: "THERE ARE NO BIBLES LOADED. LOAD modules of MySword (Sqlite), MyBible (Sqlite), or ComaBiblia (JSON).",
 };
 
 const biblehub_abbr = "bh";

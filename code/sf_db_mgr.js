@@ -33,7 +33,7 @@ export function open_db(db_name = DB_NAME, version = DB_VERSION, stores = STORE_
 	});
 }
 
-export async function write_db_obj(obj_id, obj_data, meta = {}, store_nm = st_biblias) {
+export async function write_db_obj(obj_id, obj_data, store_nm = st_biblias) {
 	const db = await open_db();
 
 	return new Promise((resolve, reject) => {
@@ -43,8 +43,7 @@ export async function write_db_obj(obj_id, obj_data, meta = {}, store_nm = st_bi
 		store.add({
 			id: obj_id,
 			data: obj_data,
-			updatedAt: Date.now(),
-			meta: meta ?? {},
+			updated: Date.now(),
 		});
 
 		tx.oncomplete = () => {
@@ -113,7 +112,7 @@ export async function delete_db_obj(obj_id, store_nm = st_biblias) {
 }
 
 export async function list_store_ids(store_nm = st_biblias, query = null, count = undefined) {
-	const db = await open_db(store_nm);
+	const db = await open_db();
 
 	return new Promise((resolve, reject) => {
 		const tx = db.transaction(store_nm, "readonly");
