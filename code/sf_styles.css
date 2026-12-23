@@ -406,6 +406,17 @@ a.exam_ref:hover {
 	color: #ffff00;
 }
 
+.good {
+	color: #ffffff;
+	background-color: #005500;
+}
+
+.bad {
+	color: #ffffff;
+	background-color: #aa0000;
+}
+
+
 .big_font{
 	font-size: 1.5em;
 }

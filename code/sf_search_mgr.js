@@ -3269,48 +3269,45 @@ function fill_LOCx_scods(bibobj, bl_obj){
 	return all_stg;
 }
 
-function get_socus_options(scod, entradaStrong, { incluirMissing = true, lang = "es" } = {}){
-	const entries = Object.entries(entradaStrong).filter(
-		([frase, valor]) => typeof valor === "object" && valor !== null && "IN" in valor
+function get_socus_options(scod, all_ocus, { lang = "es" } = {}){
+	const entries = Object.entries(all_ocus).filter(
+		([trans, valor]) => ((typeof valor === "object") && (valor !== null) && ("IN" in valor))
 	);
+	//pct_in
+	const missing = (typeof all_ocus.M === "number") ? all_ocus.M : 0;
+	const tot_in = entries.reduce((acc, [, val]) => (acc + (val.IN ?? 0)), 0);
+	const tot_orig = tot_in + missing;
 
-	const missing = typeof entradaStrong.M === "number" ? entradaStrong.M : 0;
-	const totalEstan = entries.reduce((acc, [, val]) => acc + (val.IN ?? 0), 0);
-	const totalOriginal = totalEstan + missing;
-
-	//const lineas = entries
-	//	.sort(([a], [b]) => a.localeCompare(b, lang, { sensitivity: "base" }))
-	const lineas = entries
-		.sort(([fraseA, valA], [fraseB, valB]) => {
-			const estanA = valA.IN ?? 0;
-			const estanB = valB.IN ?? 0;
-			if(estanB !== estanA){ return estanB - estanA; }
-			return fraseA.localeCompare(fraseB, lang, { sensitivity: "base" });
+	const all_str_ocus = entries
+		.sort(([str_A, ocus_A], [str_B, ocus_B]) => {
+			const in_A = ocus_A.IN ?? 0;
+			const in_B = ocus_B.IN ?? 0;
+			if(in_B !== in_A){ return in_B - in_A; }
+			return str_A.localeCompare(str_B, lang, { sensitivity: "base" });
 		})
-		.map(([frase, val]) => {
-			const estan = val.IN ?? 0;
-			const noEstan = 0; // Ajusta aquí si tienes un contador real por frase
-			const porcentaje =
-				totalOriginal > 0 ? ((estan / totalOriginal) * 100).toFixed(3) : "0.000";
+		.map(([trans, val]) => {
+			const num_in = val.IN ?? 0;
+			const num_out = val.OUT ?? 0;
+			const pct_in =
+				tot_orig > 0 ? ((num_in / tot_orig) * 100).toFixed(3) : "0.000";
 
-			//return `'${frase}' ${estan} ✅ ${noEstan} ❌ (${porcentaje}%)`;
-			const simple = to_simple_text(frase);
+			const simple = to_simple_text(trans);
 			let no_in = "";
-			if(noEstan > 0){
-				no_in = `     ${noEstan} \u274c`;
+			if(num_out > 0){
+				no_in = `     <span class="bad">${num_out} ${gvar.all_msg.icon_not_ok}</span>`;
 			}
-			return `'${simple}'  ${estan} \u2705 (${porcentaje}%)${no_in}`;
+			return `'${simple}'  <span class="good">${num_in} ${gvar.all_msg.icon_ok} (${pct_in}%)</span>${no_in}`;
 		});
 
-	if (incluirMissing && missing > 0) {
-		const pctMissing = totalOriginal > 0 ? ((missing / totalOriginal) * 100).toFixed(3) : "0.000";
-		const fst_lin = `${missing} \u274c (${gvar.all_msg.not_in_trad_ocus}) (${pctMissing}%)`;
-		lineas.unshift(fst_lin);
+	if(missing > 0){
+		const pct_miss = (tot_orig > 0) ? ((missing / tot_orig) * 100).toFixed(3) : "0.000";
+		const fst_lin = `<span class="bad">${missing} ${gvar.all_msg.icon_not_ok} (${pct_miss}%)</span> ${gvar.all_msg.not_in_trad_ocus}`;
+		all_str_ocus.unshift(fst_lin);
 	}
 
-	lineas.unshift(`TOTAL ${totalOriginal} ${gvar.all_msg.scod_total_ocus} <b>${scod}</b> ${gvar.all_msg.scod_in_orig}`);
+	all_str_ocus.unshift(`TOTAL ${tot_orig} ${gvar.all_msg.scod_total_ocus} <b>${scod}</b> ${gvar.all_msg.scod_in_orig}`);
 
-	return lineas;
+	return all_str_ocus;
 }
 
 function to_simple_text(texto) {
