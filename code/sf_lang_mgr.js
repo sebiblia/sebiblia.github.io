@@ -80,9 +80,11 @@ const msg_es = {
 	icon_ok: "✅",
 	icon_not_ok: "❌",
 	icon_save: "💾",
-	icon_finger: "👉",
 	icon_folder: "📂",
 	icon_lupa: "🔍",
+	icon_trash: "🗑️",
+	icon_finger_right: "👉",
+	icon_finger_down: "👇",
 };
 
 const msg_en = {
@@ -137,9 +139,11 @@ const msg_en = {
 	icon_ok: "✅",
 	icon_not_ok: "❌",
 	icon_save: "💾",
-	icon_finger: "👉",
 	icon_folder: "📂",
 	icon_lupa: "🔍",
+	icon_trash: "🗑️",
+	icon_finger_right: "👉",
+	icon_finger_down: "👇",
 };
 
 const biblehub_abbr = "bh";

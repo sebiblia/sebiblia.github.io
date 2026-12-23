@@ -3649,6 +3649,10 @@ function loc_bib_selec_option(dv_menu, dv_ret, dv_ops, val_sel, idx_sel){
 }
 
 function loc_bib_get_options(base_ops){
+	update_selected_bibs();
+
+	const all_sel = Object.values(gvar.selected_bibs).map((binfo) => `(${binfo.bibid}) ${binfo.description}`);
+	base_ops.push(...all_sel);
 	base_ops.push(gvar.all_msg.bibles_choose);
 }
 
@@ -3704,12 +3708,12 @@ function toggle_choose_bibles(){
 	});
 
 	const dv_sele_mod = document.createElement("div");
-	dv_sele_mod.innerHTML = gvar.all_msg.icon_finger;
+	dv_sele_mod.innerHTML = gvar.all_msg.icon_finger_down;
 	dv_sele_mod.classList.add("is_option", "big_font");
 	dv_choo_act.appendChild(dv_sele_mod);
 
 	const dv_dele_mod = document.createElement("div");
-	dv_dele_mod.innerHTML = gvar.all_msg.icon_not_ok;
+	dv_dele_mod.innerHTML = gvar.all_msg.icon_trash;
 	dv_dele_mod.classList.add("is_option", "big_font");
 	dv_choo_act.appendChild(dv_dele_mod);
 
@@ -3755,12 +3759,33 @@ function toggle_choose_bibles(){
 			return;
 		}
 		console.log(`CODE HERE OK CHOOSE BIBLES`);
+		await select_bibles_to_sele();
 		dv_choo_bibs.remove();
 		//await test_indexedDB();
 	});
 
 	inp_box.scrollIntoView({ behavior: 'smooth'});
+}
 
+async function select_bibles_to_sele(){
+	if(gvar.local_bibs == null){
+		return;
+	}
+	const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
+	const gv_bibkks = Object.keys(gvar.local_bibs);
+
+	let ii = 0;
+	for(ii = 0; ii < gv_bibkks.length; ii++){
+		const bibkk = gv_bibkks[ii];
+		const binfo = gvar.local_bibs[bibkk];
+		if(binfo.bchoo_mode == id_bible_sele_mode){
+			binfo.is_selected = true;
+		} else {
+			delete binfo.is_selected;
+		}
+	}
+	if(gvar.local_selected == null){ gvar.local_selected = {}; }
+	await sync_local_bibs();
 }
 
 function turn_off(dv_choo){
@@ -3809,6 +3834,15 @@ async function test_indexedDB(){
 	}
 }
 
+function update_selected_bibs(){
+	gvar.selected_bibs = {};
+	if(gvar.local_bibs == null){
+		return;
+	}
+	const arr_sel = Object.values(gvar.local_bibs).filter((binfo) => binfo.is_selected);
+	for(const binfo of arr_sel){ gvar.selected_bibs[binfo.bibid] = binfo; }
+}
+
 async function sync_local_bibs(){
 	const db_bibkks = await list_store_ids();
 	if(db_bibkks == null){
@@ -3847,6 +3881,7 @@ async function sync_local_bibs(){
 			}
 		}
 	}
+	update_selected_bibs();
 	console.log(`sync_local_bibs. num_del=${num_del} num_add=${num_add}`);
 	if(DEBUG_SYNC_LOCAL_BIBLE){
 		console.log(`sync_local_bibs. SYNCED gvar.local_bibs`);
@@ -3931,7 +3966,13 @@ function add_loaded_local_bibs_div(dv_all_loaded, bibkk){
 
 	const dv_bib = document.createElement("div");
 	dv_bib.bibkk = bibkk;
-	dv_bib.classList.add("aux_item", "local_bible_loaded");
+	dv_bib.classList.add("aux_item");
+	if((dv_all_loaded.choo_mode == id_bible_sele_mode) && (binfo.is_selected)){
+		binfo.bchoo_mode = id_bible_sele_mode;
+		dv_bib.classList.add("local_bible_to_sele");
+	} else {
+		dv_bib.classList.add("local_bible_loaded");
+	}
 	dv_all_loaded.appendChild(dv_bib);
 
 	const dv_bibid = document.createElement("div");

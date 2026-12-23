@@ -4,6 +4,8 @@ import { diffSequence } from './sf_diff_sequence.js';
 import { distance, closest,  } from './sf_word_dist.js';
 import { add_dbg_log, } from './sf_biblang_mgr.js';
 import { scroll_to_top, } from './sf_select_option_mgr.js';
+import { read_db_obj, } from './sf_db_mgr.js';
+
 
 
 const DEBUG_BIBLE_MGR = false;
@@ -869,12 +871,20 @@ async function import_file(bib_fl, fl_id){
 }
 
 async function import_bible(bib_cod){
+	if(gvar.full_bible == null){
+		gvar.full_bible = {};
+	}
+	if((gvar.selected_bibs != null) && (gvar.selected_bibs[bib_cod] != null)){
+		const binfo = gvar.selected_bibs[bib_cod];
+		const locbib = await read_db_obj(binfo.bibkk);
+		if((locbib.data != null) && (locbib.data.verses != null)){
+			gvar.full_bible[bib_cod] = locbib.data.verses;
+		}
+		return;
+	}
 	if(local_bible_files[bib_cod] == null){
 		return;
 	}
-	if(gvar.full_bible == null){
-		gvar.full_bible = {};
-	} 
 	if(gvar.full_bible[bib_cod] != null){
 		return;
 	}
