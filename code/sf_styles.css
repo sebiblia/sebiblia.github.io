@@ -985,3 +985,17 @@ a.ref_joseluisquiroga:visited {
 	background-color: #000000;
 }
 
+.grid_bible_edit_item {
+	display: grid;
+	grid-template-columns: 3fr 30fr 3fr;
+	grid-template-rows: auto;
+	font-size:1em;
+	align-items: center;
+	align-content: center;
+}
+
+.bible_item {
+	display: block;
+	padding: 1vh;
+}
+
