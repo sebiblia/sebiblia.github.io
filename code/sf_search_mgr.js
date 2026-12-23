@@ -3253,12 +3253,24 @@ function fill_LOCx_scods(bibobj, bl_obj){
 		const ocu = vs_ocu[ii];
 		if(ocu.lng < 1){ continue; }
 		if(ocu.is_stg){ continue; }
+
+		const vtxt = bibobj.vtxt;
 		const end_pos = ocu.idx + ocu.lng;
-		const rest_txt = bibobj.vtxt.substring(end_pos);
-		const matches = rest_txt.match(rxo);
+
+		let matches = null;
+		const ocu_txt = vtxt.substring(ocu.idx, end_pos);
+		matches = ocu_txt.match(rxo); // inside ocu
 		if(matches){
-			const val = matches[1] + matches[2];
-			all_stg[val] = true;
+			const the_scod = matches[1] + matches[2];
+			all_stg[the_scod] = true;
+			continue;
+		}
+
+		const rest_txt = vtxt.substring(end_pos);
+		matches = rest_txt.match(rxo); // first outside ocu
+		if(matches){
+			const the_scod = matches[1] + matches[2];
+			all_stg[the_scod] = true;
 		}
 	}
 

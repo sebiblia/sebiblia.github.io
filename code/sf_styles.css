@@ -661,36 +661,6 @@ a.exam_ref:hover {
 	border: 4px solid #767600;
 }
 
-/*
-.is_uKJV_tra {
-	background-color: #767600;
-}
-
-.is_uRVA_tra {
-	background-color: #767600;
-}
-
-.is_bh_en_tra {
-	background-color: #767600;
-}
-
-.is_bh_en2es_tra {
-	background-color: #767600;
-}
-
-.is_stg_en_tra {
-	background-color: #767600;
-}
-
-.is_stg_es_tra {
-	background-color: #767600;
-}
-
-.is_stg_loc_tra {
-	background-color: #767600;
-}
-*/
-
 .is_verse_oper {
 	display: inline-block;
 	margin: 0.5vw;
