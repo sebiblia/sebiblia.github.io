@@ -106,8 +106,10 @@ const id_loading_bibles = "id_loading_bibles";
 const id_loaded_bibles = "id_loaded_bibles";
 const id_bibles_all_loaded = "id_bibles_all_loaded";
 
-const id_bible_choose_mode = 1;
-const id_bible_delete_mode = 2;
+const id_bible_sele_mode = 1;
+const id_bible_dele_mode = 2;
+const id_bible_edit_mode = 3;
+const id_bible_save_mode = 4;
 
 const MYSWORD_KIND = "MYSWORD_KIND";
 const MYBIBLE_KIND = "MYBIBLE_KIND";
@@ -3348,7 +3350,7 @@ function load_history_file(dv_chooser){
 	});
 }
 
-function read_local_file(dv_chooser, is_bin, is_mul, onload_fn){
+function read_local_file(dv_chooser, is_bin, is_mul, onload_fn, final_fn){
 	dv_chooser.classList.add("grid_read_local_file");
 	dv_chooser.innerHTML = "";
 
@@ -3396,6 +3398,10 @@ function read_local_file(dv_chooser, is_bin, is_mul, onload_fn){
 				toggle_show_message(`${gvar.all_msg.read_local_file_failed} ${fnam}. ${err}`);
 				console.error(`CANNOT READ_local_file=${fnam}`, err);
 			}
+		}
+
+		if(final_fn != null){
+			final_fn();
 		}
 	});
 }
@@ -3624,7 +3630,9 @@ function load_local_sql_bible(dv_chooser){
 		} finally {
 			db.close();
 		}
-	});
+	},
+	update_all_choose_bibs_divs
+	);
 }
 
 function loc_bib_selec_option(dv_menu, dv_ret, dv_ops, val_sel, idx_sel){
@@ -3659,13 +3667,20 @@ function toggle_choose_bibles(){
 	dv_choo_act.classList.add(...cls_men);
 	dv_choo_bibs.appendChild(dv_choo_act);
 
+	let num_loaded = 0;
+	if(gvar.local_bibs != null){ num_loaded = Object.keys(gvar.local_bibs).length; }
+
+	const dv_filter = document.createElement("div");
+	dv_filter.innerHTML = gvar.all_msg.icon_lupa;
+	dv_filter.classList.add("local_bible_info", "big_font");
+	dv_choo_act.appendChild(dv_filter);
+
 	const inp_box = document.createElement("input");
 	inp_box.id = id_rx_bibles;
 	inp_box.classList.add("aux_item");
 	inp_box.value = "";
 	inp_box.type = "text";
 	dv_choo_act.appendChild(inp_box);
-	inp_box.focus();
 
 	inp_box.addEventListener('keydown', async function(ev) {
 		if(ev.key === "Enter"){
@@ -3675,8 +3690,8 @@ function toggle_choose_bibles(){
 	});
 
 	const dv_load = document.createElement("div");
-	dv_load.innerHTML = gvar.all_msg.bibles_load;
-	dv_load.classList.add("is_option");
+	dv_load.innerHTML = gvar.all_msg.icon_folder;
+	dv_load.classList.add("is_option", "big_font");
 	dv_choo_act.appendChild(dv_load);
 
 	dv_load.addEventListener('click', function() {
@@ -3688,14 +3703,28 @@ function toggle_choose_bibles(){
 		load_local_sql_bible(dv_loading);
 	});
 
-	const dv_choo_mod = document.createElement("div");
-	dv_choo_mod.innerHTML = gvar.all_msg.bibles_delete_mode;
-	dv_choo_mod.classList.add("is_option");
-	dv_choo_act.appendChild(dv_choo_mod);
+	const dv_sele_mod = document.createElement("div");
+	dv_sele_mod.innerHTML = gvar.all_msg.icon_finger;
+	dv_sele_mod.classList.add("is_option", "big_font");
+	dv_choo_act.appendChild(dv_sele_mod);
+
+	const dv_dele_mod = document.createElement("div");
+	dv_dele_mod.innerHTML = gvar.all_msg.icon_not_ok;
+	dv_dele_mod.classList.add("is_option", "big_font");
+	dv_choo_act.appendChild(dv_dele_mod);
+
+	const dv_edit_mod = document.createElement("div");
+	dv_edit_mod.innerHTML = gvar.all_msg.icon_pencil;
+	dv_edit_mod.classList.add("is_option", "big_font");
+	dv_choo_act.appendChild(dv_edit_mod);
+
+	const dv_save_mod = document.createElement("div");
+	dv_save_mod.innerHTML = gvar.all_msg.icon_save;
+	dv_save_mod.classList.add("is_option", "big_font");
+	dv_choo_act.appendChild(dv_save_mod);
 
 	const dv_ok = document.createElement("div");
 	dv_ok.innerHTML = gvar.all_msg.bibles_ok;
-	dv_ok.choo_mode = id_bible_choose_mode;
 	dv_ok.classList.add("is_option");
 	dv_choo_act.appendChild(dv_ok);
 
@@ -3705,18 +3734,23 @@ function toggle_choose_bibles(){
 	dv_all_loaded.classList.add("aux_item", "has_border");
 	dv_choo_bibs.appendChild(dv_all_loaded);
 
+	const all_mod_dvs = { filter: dv_filter, inp_box: inp_box, sele: dv_sele_mod, dele: dv_dele_mod,
+		edit: dv_edit_mod, save: dv_save_mod, ok: dv_ok, };
+	dv_all_loaded.all_mod_dvs = all_mod_dvs;
+
+	dv_all_loaded.choo_mode = id_bible_sele_mode;
+	update_choose_mode();
+
 	update_all_loaded_local_bibs_div();
 
-	dv_choo_mod.addEventListener('click', function() {
-		if((gvar != null) && gvar.skip_click){ return; }
-		toggle_choose_mode(dv_choo_mod, dv_ok);
-		dv_all_loaded.choo_mode = dv_ok.choo_mode;
-		update_all_loaded_local_bibs_div();
-	});
+	dv_sele_mod.addEventListener('click', function() { dv_all_loaded.choo_mode = id_bible_sele_mode; update_choose_mode(); });
+	dv_dele_mod.addEventListener('click', function() { dv_all_loaded.choo_mode = id_bible_dele_mode; update_choose_mode(); });
+	dv_edit_mod.addEventListener('click', function() { dv_all_loaded.choo_mode = id_bible_edit_mode; update_choose_mode(); });
+	dv_save_mod.addEventListener('click', function() { dv_all_loaded.choo_mode = id_bible_save_mode; update_choose_mode(); });
 
 	dv_ok.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
-		if(dv_ok.choo_mode == id_bible_delete_mode){
+		if(dv_all_loaded.choo_mode == id_bible_dele_mode){
 			await delete_bibles_to_del();
 			return;
 		}
@@ -3729,16 +3763,37 @@ function toggle_choose_bibles(){
 
 }
 
-function toggle_choose_mode(dv_choo_mod, dv_ok){
-	if(dv_ok.choo_mode == id_bible_delete_mode){
-		dv_ok.choo_mode = id_bible_choose_mode;
-		dv_ok.innerHTML = gvar.all_msg.bibles_ok;
-		dv_choo_mod.innerHTML = gvar.all_msg.bibles_delete_mode;
+function turn_off(dv_choo){
+	dv_choo.classList.remove("choo_bible_mod_on");
+	dv_choo.classList.add("choo_bible_mod_off");
+}
+
+function turn_on(dv_choo){
+	dv_choo.classList.remove("choo_bible_mod_off");
+	dv_choo.classList.add("choo_bible_mod_on");
+}
+
+function update_choose_mode(){
+	const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
+	const all_mod_dvs = dv_all_loaded.all_mod_dvs;
+	if((gvar != null) && gvar.skip_click){ return; }
+	const mod = dv_all_loaded.choo_mode;
+	turn_off(all_mod_dvs.sele);
+	turn_off(all_mod_dvs.dele);
+	turn_off(all_mod_dvs.edit);
+	turn_off(all_mod_dvs.save);
+	if(mod == id_bible_dele_mode){
+		turn_on(all_mod_dvs.dele);
+	} else if(mod == id_bible_edit_mode){
+		turn_on(all_mod_dvs.edit);
+	} else if(mod == id_bible_save_mode){
+		turn_on(all_mod_dvs.save);
 	} else {
-		dv_ok.choo_mode = id_bible_delete_mode;
-		dv_ok.innerHTML = gvar.all_msg.bibles_end_delete;
-		dv_choo_mod.innerHTML = gvar.all_msg.bibles_choose_mode;
+		turn_on(all_mod_dvs.sele);
 	}
+	dv_all_loaded.choo_mode = mod;
+	update_all_loaded_local_bibs_div();
+	update_choose_bibs_ok();
 }
 
 async function test_indexedDB(){
@@ -3799,6 +3854,50 @@ async function sync_local_bibs(){
 	}
 }
 
+function update_all_choose_bibs_divs(){
+	const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
+	const all_mod_dvs = dv_all_loaded.all_mod_dvs;
+	const gv_bibkks = Object.keys(gvar.local_bibs);
+	if(gv_bibkks.length == 0){
+		dv_all_loaded.innerHTML = gvar.all_msg.bibles_not_any;
+		all_mod_dvs.sele.classList.add("no_display");
+		all_mod_dvs.dele.classList.add("no_display");
+		all_mod_dvs.edit.classList.add("no_display");
+		all_mod_dvs.save.classList.add("no_display");
+		dv_all_loaded.choo_mode = id_bible_sele_mode;
+		update_choose_bibs_ok();
+	} else {
+		all_mod_dvs.sele.classList.remove("no_display");
+		all_mod_dvs.dele.classList.remove("no_display");
+		all_mod_dvs.edit.classList.remove("no_display");
+		all_mod_dvs.save.classList.remove("no_display");
+	}
+	if(gv_bibkks.length < 10){
+		all_mod_dvs.filter.classList.add("no_display");
+		all_mod_dvs.inp_box.classList.add("no_display");
+	} else {
+		all_mod_dvs.filter.classList.remove("no_display");
+		all_mod_dvs.inp_box.classList.remove("no_display");
+		all_mod_dvs.inp_box.focus();
+	}
+}
+
+function update_choose_bibs_ok(){
+	// CAREFUL NOT TO GENERATE LOOP. KEEP THIS FUNCTION WITHOUT CALLING OTHER UPDATES
+	const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
+	const nw_mod = dv_all_loaded.choo_mode;
+	const dv_ok = dv_all_loaded.all_mod_dvs.ok;
+	if(nw_mod == id_bible_dele_mode){
+		dv_ok.innerHTML = gvar.all_msg.bibles_end_dele;
+	} else if(nw_mod == id_bible_edit_mode){
+		dv_ok.innerHTML = gvar.all_msg.bibles_end_edit;
+	} else if(nw_mod == id_bible_save_mode){
+		dv_ok.innerHTML = gvar.all_msg.bibles_end_save;
+	} else {
+		dv_ok.innerHTML = gvar.all_msg.bibles_end_sele;
+	}
+}
+
 function update_all_loaded_local_bibs_div(){
 	if(gvar.local_bibs == null){
 		return;
@@ -3806,21 +3905,18 @@ function update_all_loaded_local_bibs_div(){
 	const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
 	const gv_bibkks = Object.keys(gvar.local_bibs);
 
-	if(gv_bibkks.length == 0){
-		dv_all_loaded.innerHTML = gvar.all_msg.bibles_not_any;
-		return;
-	}
 	dv_all_loaded.innerHTML = "";
 
 	let ii = 0;
 	for(ii = 0; ii < gv_bibkks.length; ii++){
 		const bibkk = gv_bibkks[ii];
 		const binfo = gvar.local_bibs[bibkk];
-		binfo.is_to_del = false;
-		binfo.is_sel = false;
+		binfo.bchoo_mode = null;
 
 		add_loaded_local_bibs_div(dv_all_loaded, bibkk);
 	}
+
+	update_all_choose_bibs_divs();
 }
 
 function add_loaded_local_bibs_div(dv_all_loaded, bibkk){
@@ -3851,15 +3947,6 @@ function add_loaded_local_bibs_div(dv_all_loaded, bibkk){
 	dv_bibid.addEventListener('click', function() {
 		toggle_bib_sel(dv_all_loaded, dv_bib);
 	});
-
-	const dv_ed = document.createElement("div");
-	dv_ed.bibkk = bibkk;
-	dv_ed.innerHTML = "✏️"; // `\u270F`; // "✏️";
-	dv_ed.classList.add("local_bible_info");
-	dv_bib.appendChild(dv_ed);
-	dv_ed.addEventListener('click', function() {
-		toggle_bib_ed(dv_bib, dv_bibid);
-	});
 }
 
 function choose_bibid(){
@@ -3885,41 +3972,41 @@ function choose_bibid(){
 	return pref + ii;
 }
 
-
-function toggle_bib_ed(dv_bib, dv_bibid){
+function get_choo_cls(choo_id){
+	let cls = "local_bible_loaded";
+	if(choo_id == id_bible_dele_mode){
+		cls = "local_bible_to_dele";
+	} else if(choo_id == id_bible_edit_mode){
+	} else if(choo_id == id_bible_save_mode){
+		cls = "local_bible_to_save";
+	} else if(choo_id == id_bible_sele_mode){
+		cls = "local_bible_to_sele";
+	}
+	return cls;
 }
 
 function toggle_bib_sel(dv_all_loaded, dv_bib){
+	const nw_mod = dv_all_loaded.choo_mode;
 	const bibkk = dv_bib.bibkk;
-	let cls_sel = "local_bible_selected";
-	let is_sel = gvar.local_bibs[bibkk].is_sel;
-	if(dv_all_loaded.choo_mode == id_bible_delete_mode){
-		cls_sel = "local_bible_sel_del";
-		is_sel = gvar.local_bibs[bibkk].is_to_del;
-	}
-	let nw_val = null;
-	if(is_sel){
-		nw_val = false;
+	const binfo = gvar.local_bibs[bibkk];
+
+	const prv_cho_id = binfo.bchoo_mode;
+	if(prv_cho_id == null){
+		binfo.bchoo_mode = nw_mod;
 	} else {
-		nw_val = true;
+		binfo.bchoo_mode = null;
 	}
-	if(dv_all_loaded.choo_mode == id_bible_delete_mode){
-		gvar.local_bibs[bibkk].is_to_del = nw_val;
-	} else {
-		gvar.local_bibs[bibkk].is_sel = nw_val;
-	}
-	if(nw_val){
-		dv_bib.classList.remove("local_bible_loaded");
-		dv_bib.classList.add(cls_sel);
-	} else {
-		dv_bib.classList.add("local_bible_loaded");
-		dv_bib.classList.remove(cls_sel);
-	}
+
+	const prv_cls = get_choo_cls(prv_cho_id);
+	dv_bib.classList.remove(prv_cls);
+	const nw_cls = get_choo_cls(binfo.bchoo_mode);
+	dv_bib.classList.add(nw_cls);
 }
 
 async function delete_bibles_to_del(){
 	for(const bibkk of Object.keys(gvar.local_bibs)){
-		if(gvar.local_bibs[bibkk].is_to_del){
+		const binfo = gvar.local_bibs[bibkk];
+		if(binfo.bchoo_mode == id_bible_dele_mode){
 			await delete_db_obj(bibkk);
 		}
 	}

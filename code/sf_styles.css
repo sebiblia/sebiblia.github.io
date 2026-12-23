@@ -970,18 +970,37 @@ a.ref_joseluisquiroga:visited {
 	margin: 1vh;
 }
 
+.no_display {
+	display: none;
+}
+
 .local_bible_loaded {
 	color: #ffffff;
 	background-color: #00004a;
 }
 
-.local_bible_selected {
+.local_bible_to_sele {
 	color: #ffffff;
 	background-color: #2d6af8;
 }
 
-.local_bible_sel_del {
+.local_bible_to_dele {
 	color: #ffffff;
 	background-color: #9d0000;
+}
+
+.local_bible_to_save {
+	color: #ffff00;
+	background-color: #005500;
+}
+
+.choo_bible_mod_on {
+	border: 0.5vw solid #ffffff;
+	background-color: #ffffff ;
+}
+
+.choo_bible_mod_off {
+	border: 0.2vw solid #0000ff;
+	background-color: #000000;
 }
 
