@@ -874,6 +874,9 @@ async function import_bible(bib_cod){
 	if(gvar.full_bible == null){
 		gvar.full_bible = {};
 	}
+	if(gvar.full_bible[bib_cod] != null){
+		return;
+	}
 	if((gvar.selected_bibs != null) && (gvar.selected_bibs[bib_cod] != null)){
 		const binfo = gvar.selected_bibs[bib_cod];
 		const locbib = await read_db_obj(binfo.bibkk);
@@ -883,9 +886,6 @@ async function import_bible(bib_cod){
 		return;
 	}
 	if(local_bible_files[bib_cod] == null){
-		return;
-	}
-	if(gvar.full_bible[bib_cod] != null){
 		return;
 	}
 	const bib_fl = local_bible_files[bib_cod];
