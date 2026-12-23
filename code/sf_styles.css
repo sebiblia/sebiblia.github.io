@@ -965,16 +965,19 @@ a.ref_joseluisquiroga:visited {
 }
 
 .local_bible_info {
-	color: #ffffff;
-	background-color: #864300;
 	display: inline-block;
 	flex-grow: 100;
 	margin: 1vh;
 }
 
+.local_bible_loaded {
+	color: #ffffff;
+	background-color: #00004a;
+}
+
 .local_bible_selected {
 	color: #ffffff;
-	background-color: #005500;
+	background-color: #2d6af8;
 }
 
 .local_bible_sel_del {
