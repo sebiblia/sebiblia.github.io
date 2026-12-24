@@ -1166,13 +1166,6 @@ function toggle_pop_menu(){
 	op.classList.add(...pop_butt_cls);
 	op.innerHTML = gvar.all_msg.load_history;
 	bind_reader_history_file(op);
-	/*
-	op.addEventListener('click', () => {
-		if((gvar != null) && gvar.skip_click){ return; }
-		toggle_load_history();
-		const dv_ld = document.getElementById(id_load_history);
-		if(dv_ld != null){ dv_ld.scrollIntoView({ behavior: 'smooth', block: 'center'}); }
-	});*/
 
 	dv_pop_men.appendChild(op);
 	toggle_button(id_load_history, id_butt_load_history);
@@ -2779,20 +2772,6 @@ function toggle_add_comment(pnt_idx_sel){
 	inp_box.scrollIntoView({ behavior: 'smooth'});
 }
 
-/*
-function toggle_load_history(){
-	const dv_select = document.getElementById(id_select);
-	
-	let dv_ld_his = get_new_dv_under(dv_select, id_load_history);
-	if(dv_ld_his == null){
-		toggle_button(id_load_history, id_butt_load_history);
-		return null;
-	}
-	toggle_button(id_load_history, id_butt_load_history);
-
-	load_history_file(dv_ld_his);
-}*/
-
 function init_shortcuts(){
 	window.addEventListener('keydown', function(ev) {
 		if(gvar.all_key_down == null){
@@ -3351,77 +3330,6 @@ function write_local_file(fnam, obj){
 	URL.revokeObjectURL(url); // This seems to work here.
 }
 
-/*
-function load_history_file(dv_chooser){
-	read_local_file(dv_chooser, false, false, (fnam, fdat) => {
-		const his = JSON.parse(fdat);
-		//console.log(his);
-		gvar.biblang.history = his;
-		const dv_hist = document.getElementById(id_history);
-		if(dv_hist != null){
-			toggle_history_info("keep");
-		}
-		console.log("RECUPERAR " + fnam + " TERMINADO");
-		toggle_button(id_load_history, id_butt_load_history);
-	});
-}
-
-function read_local_file(dv_chooser, is_bin, is_mul, onload_fn, final_fn){
-	dv_chooser.classList.add("read_local_file");
-	dv_chooser.innerHTML = "";
-
-	const inp_box = document.createElement("input");
-	inp_box.type = "file";
-	inp_box.multiple = is_mul;
-	inp_box.accept = is_bin
-		? ".mybible,.sqlite,.sqlite3,.db,application/x-sqlite3"
-		: ".json,.txt,application/json";
-	inp_box.classList.add("font_input_local_file");
-	dv_chooser.appendChild(inp_box);
-
-	let files_to_load = null;
-
-	inp_box.addEventListener("change", function () {
-		if(this.files && this.files.length > 0){
-			files_to_load = Array.from(this.files);
-			const names_to_load = files_to_load.map((ff) => ff.name);
-			console.log("Selected names:", names_to_load);
-		} else {
-			files_to_load = null;
-		}
-	});
-
-	const dv_load = document.createElement("div");
-	dv_load.innerHTML = gvar.all_msg.open_button;
-	dv_load.classList.add("is_option", "is_button");
-	dv_chooser.appendChild(dv_load);
-
-	dv_load.addEventListener('click', async function(){
-		if((gvar != null) && gvar.skip_click){ return; }
-		if(! files_to_load) { return; }
-
-		dv_chooser.remove();
-
-		let ii = 0;
-		for(ii = 0; ii < files_to_load.length; ii++) {
-			const to_load = files_to_load[ii];
-			const fnam = to_load.name;
-			try {
-				console.log("READING_local_file=" + fnam);
-				const fdata = await read_buff(to_load, is_bin);
-				await onload_fn(fnam, fdata);
-			} catch (err){
-				toggle_show_message(`${gvar.all_msg.read_local_file_failed} ${fnam}. ${err}`);
-				console.error(`CANNOT READ_local_file=${fnam}`, err);
-			}
-		}
-
-		if(final_fn != null){
-			final_fn();
-		}
-	});
-}*/
-
 function read_buff(to_load, is_bin, pbar) {
 	return new Promise((resolve, reject) => {
 		const rdr = new FileReader();
@@ -3662,15 +3570,6 @@ function toggle_choose_bibles(){
 	dv_choo_act.appendChild(dv_load);
 
 	bind_reader_local_sql_bible(dv_load);
-	/*
-	dv_load.addEventListener('click', function() {
-		if((gvar != null) && gvar.skip_click){ return; }
-		let dv_loading = get_new_dv_under(dv_choo_act, id_loading_bibles);
-		if(dv_loading == null){
-			return null;
-		}
-		load_local_sql_bible(dv_loading);
-	});*/
 
 	const dv_sele_mod = document.createElement("div");
 	dv_sele_mod.innerHTML = gvar.all_msg.icon_finger_down;
@@ -4288,61 +4187,6 @@ function bind_reader_history_file(dv_op_his){
 			toggle_history_info("keep");
 		}
 		console.log("RECUPERAR " + fnam + " TERMINADO");
-		//toggle_button(id_load_history, id_butt_load_history);
 	});
 }
-
-/*
-function load_local_sql_bible(dv_chooser){
-	read_local_file(dv_chooser, true, true, async (fnam, fdata) => {
-		const bibkk = no_parentesis(fnam);
-		if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`GOT data of file ${bibkk}`); }
-
-		const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
-
-		if(gvar.local_bibs == null){ gvar.local_bibs = {}; console.log(`RESETING_1 gvar.local_bibs`); }
-		gvar.local_bibs[bibkk] = {};
-
-		const SQL = await get_sql_js();
-		const db = new SQL.Database(new Uint8Array(fdata));
-
-		try {
-			const binfo = get_local_bible_info(db);
-			binfo.bibkk = bibkk;
-			gvar.local_bibs[bibkk] = binfo; // nedded in add_loaded_local_bibs_div
-
-			let bib = null;
-			if(binfo.kind == MYSWORD_KIND){
-				bib = get_mysword_bible(db);
-				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYSWORD BIBLE ${bibkk}`); }
-			}
-			if(binfo.kind == MYBIBLE_KIND){
-				bib = get_mybible_bible(db);
-				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYBIBLE BIBLE ${bibkk}`); }
-			}
-
-			if(bib != null){
-				const locbib = {};
-				locbib.binfo = binfo;
-				locbib.verses = bib;
-				await write_db_obj(bibkk, locbib);
-			}
-
-			if(dv_all_loaded != null){
-				add_loaded_local_bibs_div(dv_all_loaded, bibkk);
-			}
-
-			if(DEBUG_LOAD_LOCAL_BIBLE){
-				console.log("GOT_MODULE_INFO");
-				console.log(binfo);
-			}
-			//console.log(bib);
-		} finally {
-			db.close();
-		}
-	},
-	update_all_choose_bibs_divs
-	);
-}
-*/
 
