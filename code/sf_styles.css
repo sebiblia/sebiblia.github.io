@@ -997,3 +997,9 @@ a.ref_joseluisquiroga:visited {
 	padding: 1vh;
 }
 
+.is_loading {
+	opacity: 0.6;
+	cursor: wait;
+	pointer-events: none;
+}
+

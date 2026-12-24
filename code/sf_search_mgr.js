@@ -1165,12 +1165,15 @@ function toggle_pop_menu(){
 	op.id = id_butt_load_history;
 	op.classList.add(...pop_butt_cls);
 	op.innerHTML = gvar.all_msg.load_history;
+	bind_reader_history_file(op);
+	/*
 	op.addEventListener('click', () => {
 		if((gvar != null) && gvar.skip_click){ return; }
 		toggle_load_history();
 		const dv_ld = document.getElementById(id_load_history);
 		if(dv_ld != null){ dv_ld.scrollIntoView({ behavior: 'smooth', block: 'center'}); }
-	});
+	});*/
+
 	dv_pop_men.appendChild(op);
 	toggle_button(id_load_history, id_butt_load_history);
 	
@@ -2776,6 +2779,7 @@ function toggle_add_comment(pnt_idx_sel){
 	inp_box.scrollIntoView({ behavior: 'smooth'});
 }
 
+/*
 function toggle_load_history(){
 	const dv_select = document.getElementById(id_select);
 	
@@ -2787,7 +2791,7 @@ function toggle_load_history(){
 	toggle_button(id_load_history, id_butt_load_history);
 
 	load_history_file(dv_ld_his);
-}
+}*/
 
 function init_shortcuts(){
 	window.addEventListener('keydown', function(ev) {
@@ -2840,10 +2844,6 @@ function init_shortcuts(){
 			if(all_dwn['k']){
 				toggle_show_link();
 				scroll_to_top(document.getElementById(id_show_link));
-			}
-			if(all_dwn['r']){
-				toggle_load_history();
-				scroll_to_top(document.getElementById(id_load_history));
 			}
 			if(all_dwn['s']){
 				save_history();
@@ -3351,6 +3351,7 @@ function write_local_file(fnam, obj){
 	URL.revokeObjectURL(url); // This seems to work here.
 }
 
+/*
 function load_history_file(dv_chooser){
 	read_local_file(dv_chooser, false, false, (fnam, fdat) => {
 		const his = JSON.parse(fdat);
@@ -3419,7 +3420,7 @@ function read_local_file(dv_chooser, is_bin, is_mul, onload_fn, final_fn){
 			final_fn();
 		}
 	});
-}
+}*/
 
 function read_buff(to_load, is_bin, pbar) {
 	return new Promise((resolve, reject) => {
@@ -3598,58 +3599,6 @@ function no_parentesis(fnam){
 	return kk;
 }
 
-function load_local_sql_bible(dv_chooser){
-	read_local_file(dv_chooser, true, true, async (fnam, fdata) => {
-		const bibkk = no_parentesis(fnam);
-		if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`GOT data of file ${bibkk}`); }
-
-		const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
-
-		if(gvar.local_bibs == null){ gvar.local_bibs = {}; console.log(`RESETING_1 gvar.local_bibs`); }
-		gvar.local_bibs[bibkk] = {};
-
-		const SQL = await get_sql_js();
-		const db = new SQL.Database(new Uint8Array(fdata));
-
-		try {
-			const binfo = get_local_bible_info(db);
-			binfo.bibkk = bibkk;
-			gvar.local_bibs[bibkk] = binfo; // nedded in add_loaded_local_bibs_div
-
-			let bib = null;
-			if(binfo.kind == MYSWORD_KIND){
-				bib = get_mysword_bible(db);
-				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYSWORD BIBLE ${bibkk}`); }
-			}
-			if(binfo.kind == MYBIBLE_KIND){
-				bib = get_mybible_bible(db);
-				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYBIBLE BIBLE ${bibkk}`); }
-			}
-
-			if(bib != null){
-				const locbib = {};
-				locbib.binfo = binfo;
-				locbib.verses = bib;
-				await write_db_obj(bibkk, locbib);
-			}
-
-			if(dv_all_loaded != null){
-				add_loaded_local_bibs_div(dv_all_loaded, bibkk);
-			}
-
-			if(DEBUG_LOAD_LOCAL_BIBLE){
-				console.log("GOT_MODULE_INFO");
-				console.log(binfo);
-			}
-			//console.log(bib);
-		} finally {
-			db.close();
-		}
-	},
-	update_all_choose_bibs_divs
-	);
-}
-
 function loc_bib_selec_option(dv_menu, dv_ret, dv_ops, val_sel, idx_sel){
 	if(val_sel == gvar.all_msg.bibles_choose){
 		dv_ops.remove();
@@ -3712,6 +3661,8 @@ function toggle_choose_bibles(){
 	dv_load.classList.add("is_option", "big_font");
 	dv_choo_act.appendChild(dv_load);
 
+	bind_reader_local_sql_bible(dv_load);
+	/*
 	dv_load.addEventListener('click', function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		let dv_loading = get_new_dv_under(dv_choo_act, id_loading_bibles);
@@ -3719,7 +3670,7 @@ function toggle_choose_bibles(){
 			return null;
 		}
 		load_local_sql_bible(dv_loading);
-	});
+	});*/
 
 	const dv_sele_mod = document.createElement("div");
 	dv_sele_mod.innerHTML = gvar.all_msg.icon_finger_down;
@@ -4215,3 +4166,183 @@ function filter_bibs_to_show(cad){
 	if(DEBUG_FILTER_BIBS){ console.log("filter_bibs_to_show. cad=" + cad); }
 	update_all_loaded_local_bibs_div(false);
 }
+
+function bind_local_file_reader_to_dv(
+	trigger_div,
+	is_bin,
+	is_mul,
+	onload_fn,
+	final_fn = null
+) {
+	if(gvar.read_file_counter == null){ gvar.read_file_counter = 0; }
+
+	trigger_div.addEventListener("click", (ev) => {
+		if (ev.target?.tagName === "INPUT") return;
+		if (globalThis.gvar?.skip_click) return;
+
+		const id = `inp_local_file_${trigger_div.dataset.fileInpId || (++(gvar.read_file_counter))}`;
+		trigger_div.dataset.fileInpId = id.replace("inp_local_file_", "");
+
+		// Si ya hay uno abierto para ESTE disparador, ignora el clic
+		if (document.getElementById(id)) return;
+
+		const inp_box = document.createElement("input");
+		inp_box.id = id;
+		inp_box.type = "file";
+		inp_box.multiple = Boolean(is_mul);
+		inp_box.accept = is_bin
+			? ".mybible,.sqlite,.sqlite3,.db,application/x-sqlite3"
+			: ".json,.txt,application/json";
+		inp_box.style.display = "none";
+		trigger_div.appendChild(inp_box);
+
+		const cleanup = () => inp_box.remove();
+
+		inp_box.addEventListener("cancel", cleanup, { once: true });
+
+		inp_box.addEventListener("change", async () => {
+			try {
+				const files = inp_box.files ? Array.from(inp_box.files) : [];
+				if (files.length === 0) return;
+
+				for (const to_load of files) {
+					const fnam = to_load.name;
+					try {
+						const fdata = await read_buff(to_load, is_bin);
+						await onload_fn?.(fnam, fdata);
+					} catch (err) {
+						const prefix = globalThis.gvar?.all_msg?.read_local_file_failed ?? "Error reading";
+						toggle_show_message(`${prefix} ${fnam}. ${err?.message ?? err}`);
+						console.error(`CANNOT READ_local_file=${fnam}`, err);
+					}
+				}
+				await final_fn?.();
+			} finally {
+				cleanup();
+			}
+		}, { once: true });
+
+		inp_box.click();
+	});
+}
+
+function bind_reader_local_sql_bible(dv_load){
+	bind_local_file_reader_to_dv(dv_load, true, true, async (fnam, fdata) => {
+		const bibkk = no_parentesis(fnam);
+		if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`GOT data of file ${bibkk}`); }
+
+		const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
+
+		if(gvar.local_bibs == null){ gvar.local_bibs = {}; console.log(`RESETING_1 gvar.local_bibs`); }
+		gvar.local_bibs[bibkk] = {};
+
+		const SQL = await get_sql_js();
+		const db = new SQL.Database(new Uint8Array(fdata));
+
+		try {
+			const binfo = get_local_bible_info(db);
+			binfo.bibkk = bibkk;
+			gvar.local_bibs[bibkk] = binfo; // nedded in add_loaded_local_bibs_div
+
+			let bib = null;
+			if(binfo.kind == MYSWORD_KIND){
+				bib = get_mysword_bible(db);
+				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYSWORD BIBLE ${bibkk}`); }
+			}
+			if(binfo.kind == MYBIBLE_KIND){
+				bib = get_mybible_bible(db);
+				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYBIBLE BIBLE ${bibkk}`); }
+			}
+
+			if(bib != null){
+				const locbib = {};
+				locbib.binfo = binfo;
+				locbib.verses = bib;
+				await write_db_obj(bibkk, locbib);
+			}
+
+			if(dv_all_loaded != null){
+				add_loaded_local_bibs_div(dv_all_loaded, bibkk);
+			}
+
+			if(DEBUG_LOAD_LOCAL_BIBLE){
+				console.log("GOT_MODULE_INFO");
+				console.log(binfo);
+			}
+			//console.log(bib);
+		} finally {
+			db.close();
+		}
+	},
+	update_all_choose_bibs_divs
+	);
+}
+
+function bind_reader_history_file(dv_op_his){
+	bind_local_file_reader_to_dv(dv_op_his, false, false, (fnam, fdat) => {
+		const his = JSON.parse(fdat);
+		//console.log(his);
+		gvar.biblang.history = his;
+		const dv_hist = document.getElementById(id_history);
+		if(dv_hist != null){
+			toggle_history_info("keep");
+		}
+		console.log("RECUPERAR " + fnam + " TERMINADO");
+		//toggle_button(id_load_history, id_butt_load_history);
+	});
+}
+
+/*
+function load_local_sql_bible(dv_chooser){
+	read_local_file(dv_chooser, true, true, async (fnam, fdata) => {
+		const bibkk = no_parentesis(fnam);
+		if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`GOT data of file ${bibkk}`); }
+
+		const dv_all_loaded = document.getElementById(id_bibles_all_loaded);
+
+		if(gvar.local_bibs == null){ gvar.local_bibs = {}; console.log(`RESETING_1 gvar.local_bibs`); }
+		gvar.local_bibs[bibkk] = {};
+
+		const SQL = await get_sql_js();
+		const db = new SQL.Database(new Uint8Array(fdata));
+
+		try {
+			const binfo = get_local_bible_info(db);
+			binfo.bibkk = bibkk;
+			gvar.local_bibs[bibkk] = binfo; // nedded in add_loaded_local_bibs_div
+
+			let bib = null;
+			if(binfo.kind == MYSWORD_KIND){
+				bib = get_mysword_bible(db);
+				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYSWORD BIBLE ${bibkk}`); }
+			}
+			if(binfo.kind == MYBIBLE_KIND){
+				bib = get_mybible_bible(db);
+				if(DEBUG_LOAD_LOCAL_BIBLE){ console.log(`LOADED MYBIBLE BIBLE ${bibkk}`); }
+			}
+
+			if(bib != null){
+				const locbib = {};
+				locbib.binfo = binfo;
+				locbib.verses = bib;
+				await write_db_obj(bibkk, locbib);
+			}
+
+			if(dv_all_loaded != null){
+				add_loaded_local_bibs_div(dv_all_loaded, bibkk);
+			}
+
+			if(DEBUG_LOAD_LOCAL_BIBLE){
+				console.log("GOT_MODULE_INFO");
+				console.log(binfo);
+			}
+			//console.log(bib);
+		} finally {
+			db.close();
+		}
+	},
+	update_all_choose_bibs_divs
+	);
+}
+*/
+
