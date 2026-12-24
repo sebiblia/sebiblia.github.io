@@ -779,12 +779,10 @@ a.exam_ref:hover {
 	font-size:1.1em;
 }
 
-.grid_read_local_file {
-	display: grid;
+.read_local_file {
+	display: block;
 	margin-left: 3%;
 	margin-right: 3%;
-	grid-template-columns: 20fr 5fr;
-	grid-template-rows: auto;
 	font-size:1.3em;
 	align-items: center;  
 	align-content: center;

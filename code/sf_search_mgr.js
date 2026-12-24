@@ -3366,7 +3366,7 @@ function load_history_file(dv_chooser){
 }
 
 function read_local_file(dv_chooser, is_bin, is_mul, onload_fn, final_fn){
-	dv_chooser.classList.add("grid_read_local_file");
+	dv_chooser.classList.add("read_local_file");
 	dv_chooser.innerHTML = "";
 
 	const inp_box = document.createElement("input");
@@ -3391,8 +3391,8 @@ function read_local_file(dv_chooser, is_bin, is_mul, onload_fn, final_fn){
 	});
 
 	const dv_load = document.createElement("div");
-	dv_load.innerHTML = gvar.all_msg.load_button;
-	dv_load.classList.add("is_block", "big_item", "is_button");
+	dv_load.innerHTML = gvar.all_msg.open_button;
+	dv_load.classList.add("is_option", "is_button");
 	dv_chooser.appendChild(dv_load);
 
 	dv_load.addEventListener('click', async function(){
