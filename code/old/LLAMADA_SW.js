@@ -156,3 +156,28 @@ export async function import_file(bib_fl, fl_id) {
 	}
 }
 
+// =============================================================================================================0
+
+const CACHE_NAME = 'comabiblia-data-v1';
+const SW_JSON_FNAM = 'manifest.json'; // Pon aquí el mismo valor de sw_json_fnam
+
+async function printSwManifest() {
+  const reg = await navigator.serviceWorker.getRegistration();
+  const scope = reg?.scope ?? new URL('../', location.href).href;
+  const manifestUrl = new URL(SW_JSON_FNAM, scope).href;
+
+  const cache = await caches.open(CACHE_NAME);
+  const resp = await cache.match(manifestUrl);
+
+  if (!resp) {
+    console.warn('No se encontró en caché:', manifestUrl);
+    return null;
+  }
+
+  const data = await resp.json();
+  console.log('Manifiesto SW:', data);
+  return data;
+}
+
+await printSwManifest();
+

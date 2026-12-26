@@ -1,4 +1,6 @@
 
+import { sw_json_fnam, all_cached, CACHE_NAME, } from '../sw_data/SW_MODULE.js';
+
 import { bib_chapter_sizes, } from './sf_bib_chapter_sizes.js';
 
 import { get_new_dv_under, scroll_to_top, toggle_select_option, get_opt_id, 
@@ -37,10 +39,14 @@ const DEBUG_TXTA_STGS = false;
 const DEBUG_LOAD_LOCAL_BIBLE = false;
 const DEBUG_SYNC_LOCAL_BIBLE = false;
 const DEBUG_FILTER_BIBS = false;
+const DEBUG_SW_MANIFEST = false;
 
 const WITH_AUX_BUTTON = false;
 
 export let gvar = {};
+
+const SERVICE_WORKER_PATH = "../ComaBIbliaServiceWorker.js";
+const RUN_WITH_SERVICE_WORKER = false;
 
 const MIN_VERSES_FOR_IDX_NAV = 300;
 
@@ -269,6 +275,10 @@ function init_menus(){
 	dv_search_butt.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		await do_select();
+		if(DEBUG_SW_MANIFEST && (gvar.DEBUG_SW_MANIFEST == null)){
+			gvar.DEBUG_SW_MANIFEST = true;
+			await print_sw_internal_manifest();
+		}
 	});
 
 	const dv_repeat_butt = document.getElementById(id_repeat_butt);
@@ -567,6 +577,22 @@ async function pop_history_handler(ev){
 	}
 }
 
+async function register_service_worker() {
+	if(! ('serviceWorker' in navigator)){
+		console.error(`! ('serviceWorker' in navigator)`);
+		return;
+	}
+
+	try {
+		// Resuelve relativo al archivo actual (code/sf_search_mgr.js) -> ../sw.js
+		const sw_url = new URL(SERVICE_WORKER_PATH, import.meta.url);
+		const reg = await navigator.serviceWorker.register(sw_url.href, { type: 'module' });
+		console.log(`SW registrado: ${reg.scope}`);
+	} catch (err) {
+		console.error(`Error registrando SW: ${err}`);
+	}
+}
+
 export async function start_srch_mgr(curr_lang){
 	init_lang(curr_lang);
 	init_biblang(curr_lang);
@@ -584,6 +610,10 @@ export async function start_srch_mgr(curr_lang){
 	if(conf != null){
 		clean_params_in_url();
 		await do_select(conf);
+	}
+
+	if(RUN_WITH_SERVICE_WORKER){
+		register_service_worker();
 	}
 }
 
@@ -4190,3 +4220,20 @@ function bind_reader_history_file(dv_op_his){
 	});
 }
 
+async function print_sw_internal_manifest() {
+	const reg = await navigator.serviceWorker.getRegistration();
+	const scope = reg?.scope ?? new URL('../', location.href).href;
+	const manifestUrl = new URL(sw_json_fnam, scope).href;
+
+	const cache = await caches.open(CACHE_NAME);
+	const resp = await cache.match(manifestUrl);
+
+	if(! resp){
+		console.warn('Cache not fould:', manifestUrl);
+		return null;
+	}
+
+	const data = await resp.json();
+	console.log('print_sw_internal_manifest:', data);
+	return data;
+}

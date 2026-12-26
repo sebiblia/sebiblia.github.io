@@ -130,4 +130,78 @@ async function fetchWithProgress(event, request, cache) {
 
 // 	const rdr = resp.body.getReader();
 
+//==================================================================================================================
+//==================================================================================================================
+
+
+async function fetchWithProgress(event, request, cache) {
+	const response = await fetch(request);
+	if (!response.ok || !response.body) return response;
+
+	const total = Number(response.headers.get('content-length')) || 0;
+	const [forCache, forClient] = response.body.tee();
+
+	// Guardar en caché en segundo plano sin retrasar la respuesta al cliente
+	event.waitUntil(
+		cache.put(
+			request,
+			new Response(forCache, {
+				status: response.status,
+				statusText: response.statusText,
+				headers: response.headers,
+			})
+		).catch((err) => console.warn('[SW] cache.put failed:', err))
+	);
+
+	const client = event.clientId ? await self.clients.get(event.clientId) : null;
+	const reader = forClient.getReader();
+	let loaded = 0;
+	let lastPercent = -1;
+
+	const stream = new ReadableStream({
+		async pull(controller) {
+			const { done, value } = await reader.read();
+			if (done) {
+				if (client) {
+					client.postMessage({
+						type: 'SW_PROGRESS',
+						url: request.url,
+						loaded,
+						total: total || loaded,
+						done: true,
+					});
+				}
+				controller.close();
+				return;
+			}
+
+			loaded += value.length;
+			controller.enqueue(value);
+
+			if (client) {
+				const percent = total ? Math.floor((loaded / total) * 100) : -1;
+				if (percent === -1 || percent !== lastPercent) {
+					lastPercent = percent;
+					client.postMessage({
+						type: 'SW_PROGRESS',
+						url: request.url,
+						loaded,
+						total,
+						done: false,
+					});
+				}
+			}
+		},
+		cancel(reason) {
+			reader.cancel(reason);
+		},
+	});
+
+	return new Response(stream, {
+		status: response.status,
+		statusText: response.statusText,
+		headers: response.headers,
+	});
+}
+
 
