@@ -4283,3 +4283,39 @@ async function unregister_all_service_workers({ filter, clearCaches = false } = 
 
 	return result;
 }
+
+async function get_cache_hashes(cache_nam, calc_hash, algo = 'SHA-512') {
+	if (!("caches" in window)) {
+		console.error("Cache Storage API not available in this context.");
+		return;
+	}
+
+	const cache = await caches.open(cache_nam);
+	const requests = await cache.keys();
+	const result = {};
+
+	for (const request of requests) {
+		const response = await cache.match(request);
+		if (!response) continue;
+
+		const buffer = await response.arrayBuffer();
+		const hash = await calc_hash(buffer, algo);
+		result[request.url] = hash;
+	}
+
+	return result;
+}
+
+async function calc_hash(data, algo = 'SHA-512') {
+	if (!globalThis.crypto?.subtle) {
+		console.error("calc_hash needs HTTPS or localhost context (Web Crypto subtle).");
+		return;
+	}
+
+	const digest = await crypto.subtle.digest(algo, data);
+	const bytes = new Uint8Array(digest);
+
+	// Conversión directa a hex de 128 caracteres
+	const str_hash = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+	return str_hash;
+}

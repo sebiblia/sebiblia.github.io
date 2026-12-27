@@ -333,6 +333,19 @@ async function verify_and_cache(hashStream, resp_meta, pth, cache, algorithm) {
 	}
 }
 
+async function putWithTimestamp(cache, request, response) {
+	const headers = new Headers(response.headers);
+	headers.set("x-cached-at", new Date().toISOString());
+
+	const stampedResponse = new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	});
+
+	await cache.put(request, stampedResponse);
+}
+
 // Aquí mantienes tu ReadableStream con reader = forClient.getReader() y progreso
 /*
 function is_form__origin(rawUrl) {

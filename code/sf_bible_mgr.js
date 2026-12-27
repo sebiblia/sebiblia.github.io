@@ -863,7 +863,7 @@ export async function get_bible_verse(bib_cod, book, chapter, verse){
 async function import_file(bib_fl, fl_id){
 	await start_loading(bib_fl, fl_id, true);
 	add_dbg_log("importing file " + bib_fl);
-	
+
 	const resp = await import(bib_fl);
 
 	add_dbg_log("FINISHED importing file " + bib_fl);
