@@ -46,7 +46,7 @@ const WITH_AUX_BUTTON = false;
 export let gvar = {};
 
 const SERVICE_WORKER_PATH = "../ComaBIbliaServiceWorker.js";
-const RUN_WITH_SERVICE_WORKER = false;
+const RUN_WITH_SERVICE_WORKER = true;
 
 const MIN_VERSES_FOR_IDX_NAV = 300;
 
@@ -60,6 +60,7 @@ const SUF_SCOD_DEF = "_scod_def";
 const SUF_VERSE_TXT = "_verse_txt";
 const SUF_VERSE_PRE = "_verse_pre";
 
+const id_verses = "id_verses";		// used in sf_bible_mgr.js NEVER change it.
 const id_menus = "id_menus";
 const id_grid_text_analysis = "id_grid_text_analysis";
 const id_home_tit = "id_home_tit";
@@ -428,7 +429,7 @@ async function do_select(prv_conf){
 }
 
 function init_handlers(){
-	//const dv_verses = document.getElementById("id_verses");
+	//const dv_verses = document.getElementById(id_verses);
 	//dv_verses.classList.add("contain_scroll");
 	
 	window.addEventListener('popstate', pop_history_handler);
@@ -462,7 +463,7 @@ function init_handlers(){
 }
 
 function  add_verses_drag_handler(){
-	const zona = document.getElementById('id_verses');
+	const zona = document.getElementById(id_verses);
 	let startX = 0;
 	let startY = 0;
 	let startTime = 0;
@@ -930,7 +931,7 @@ export async function fill_verses(bl_obj){
 	
 	let dv_verses = null;
 	if(! only_data){
-		dv_verses = document.getElementById("id_verses");
+		dv_verses = document.getElementById(id_verses);
 		dv_verses.innerHTML = "";
 
 		if(all_vrs.length == 0){
@@ -1018,7 +1019,7 @@ async function open_txta_verse(bibobj, bl_obj){
 	const dv_txt_id = bibobj.id_dv_ver + SUF_VERSE_TXT;
 	const dv_txt = document.getElementById(dv_txt_id);
 	await toggle_text_analysis(dv_txt, bibobj, bl_obj);
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	scroll_to_top(dv_txt, dv_verses);
 	scroll_to_top(dv_verses);
 }
@@ -2030,7 +2031,7 @@ async function select_disp(bibobj, num){
 	dv_expr.value = expr;
 	await do_select();
 	
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	const dv_vr = document.getElementById(bibobj.id_dv_ver);
 	scroll_to_top(dv_vr, dv_verses);
 	scroll_to_top(dv_verses);
@@ -2128,7 +2129,7 @@ function add_ui_bibobj(bibobj, dv_ver, bl_obj){
 	dv_txt.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		await toggle_text_analysis(dv_txt, bibobj, bl_obj);
-		const dv_verses = document.getElementById("id_verses");
+		const dv_verses = document.getElementById(id_verses);
 		scroll_to_top(dv_txt, dv_verses);
 		scroll_to_top(dv_verses);
 	});
@@ -2227,7 +2228,7 @@ function start_biblang_command(){
 	const tag_ev_tit = `${gvar.all_msg.evaluating} <span id=${id_evaluating_name}"></span><br>`;
 	const tag_img = `<progress id="${id_evaluating_bar}" class="download_bar" value="0" max="1"></progress>`;
 	
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	dv_evaluating = document.createElement("div");
 	dv_evaluating.id = id_dv_evaluating;
 	dv_evaluating.innerHTML = tag_ev_tit + tag_img;
@@ -2912,7 +2913,7 @@ function toggle_show_link(){
 }
 
 async function go_prev_chapter(){
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	const all_bibobj = dv_verses.all_bibobj;
 	if(all_bibobj == null){
 		console.error("all_bibobj == null");
@@ -2942,7 +2943,7 @@ async function go_prev_chapter(){
 }
 
 async function go_next_chapter(){
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	const all_bibobj = dv_verses.all_bibobj;
 	if(all_bibobj == null){
 		console.error("all_bibobj == null");
@@ -2973,7 +2974,7 @@ async function go_next_chapter(){
 }
 
 function go_verse(idx){
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	const all_bibobj = dv_verses.all_bibobj;
 	if(all_bibobj == null){
 		console.error("all_bibobj == null");
@@ -3012,7 +3013,7 @@ function toggle_show_message(msg){
 }
 
 async function go_prev_crono(){
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	const all_bibobj = dv_verses.all_bibobj;
 	if(all_bibobj == null){
 		console.error("all_bibobj == null");
@@ -3032,7 +3033,7 @@ async function go_prev_crono(){
 }
 
 async function go_next_crono(){
-	const dv_verses = document.getElementById("id_verses");
+	const dv_verses = document.getElementById(id_verses);
 	const all_bibobj = dv_verses.all_bibobj;
 	if(all_bibobj == null){
 		console.error("all_bibobj == null");

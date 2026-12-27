@@ -4,9 +4,8 @@ import { sw_json_fnam, all_cached, CACHE_NAME, } from './sw_data/SW_MODULE.js';
 //const PROGRESS_THRESHOLD_BYTES = 256 * 1024; // Solo reportar progreso en módulos >= 256 KB
 const PROGRESS_THRESHOLD_BYTES = 1000 * 1024; // Solo reportar progreso en módulos >= 1M
 
-const DEBUG_PURGE = true;
-const DEBUG_HITS = true;
-const DEBUG_ALWAYS_FETCH = true;
+const DEBUG_HITS = false;
+const DEBUG_ALWAYS_FETCH = false;
 
 /*
 Asumiendo que:
@@ -30,12 +29,10 @@ function check_hash(pth, manifest, current){
 	if((prevHash == null) || (nextHash == null)){ return true; }
 
 	const not_eq = (prevHash !== nextHash);
-	if(DEBUG_PURGE){
-		if(not_eq){
-			console.log(`check_hash. (prevHash !== nextHash) for ${pth} checking:\n${prevHash} with\n${nextHash}`);
-		} else {
-			console.log(`check_hash. OK for ${pth}`);
-		}
+	if(not_eq){
+		console.log(`check_hash. (prevHash !== nextHash) for ${pth} checking:\n${prevHash} with\n${nextHash}`);
+	} else {
+		console.log(`check_hash. OK for ${pth}`);
 	}
 	return not_eq;
 }
@@ -52,12 +49,12 @@ function to_rel_pth(rawUrl, scope = self.registration.scope) {
 async function calc_hash(rel_pth, cache, algorithm = 'SHA-256') {
 	const response = await cache.match(rel_pth);
 	if(! response){
-		console.log(`[SW] calc_hash. (! response): ${rel_pth}`);
+		console.error(`[SW] calc_hash. (! response): ${rel_pth}`);
 		return null;
 	}
 
 	if(response.type === 'opaque'){
-		console.log(`[SW] calc_hash. (response.type === 'opaque'): ${rel_pth}`);
+		console.error(`[SW] calc_hash. (response.type === 'opaque'): ${rel_pth}`);
 		return null;
 	}
 
@@ -94,7 +91,7 @@ async function read_cached_json(pth, cache) {
 
 		return await cached.json();
 	} catch (err) {
-		console.warn('[SW] JSON inválido en caché:', pth, err);
+		console.error('[SW] JSON inválido en caché:', pth, err);
 	}
 	return null;
 }
@@ -130,6 +127,7 @@ self.addEventListener('activate', (event) => {
 
 			if(check_hash(pth, manif, all_cached)){
 				deletions.push(cache.delete(req));
+				console.log(`[SW] DELETED.`, pth);
 			}
 		}
 
@@ -163,8 +161,8 @@ self.addEventListener('fetch', (event) => {
 		console.error(`[SW] addEventListener fetch. (all_cached == null)`);
 		return;
 	}
-	if((all_cached[pth] == null) && (pth != sw_json_fnam)){
-		if(DEBUG_HITS){ console.log(`[SW] NOT REGISTERED FILE: ${pth}`); }
+	if(all_cached[pth] == null){
+		console.log(`[SW] NOT REGISTERED FILE: ${pth}`);
 		return;
 	}
 
@@ -172,9 +170,6 @@ self.addEventListener('fetch', (event) => {
 		const cache = await caches.open(CACHE_NAME);
 		const cached = await cache.match(pth);
 		if(cached){
-			if(pth == sw_json_fnam){
-				return cached;
-			}
 			if(DEBUG_HITS){ console.log('[SW] HIT:', pth); }
 			if(! DEBUG_ALWAYS_FETCH){
 				return cached;
@@ -199,7 +194,7 @@ async function fetch_with_progress(event, request, pth, cache) {
 	if (!shouldTrackProgress) {
 		event.waitUntil(
 			cache.put(to_href(pth), response.clone()).catch((err) => {
-				console.warn('[SW] cache.put failed:', err);
+				console.error('[SW] cache.put failed:', err);
 			})
 		);
 		return response;
@@ -216,7 +211,7 @@ async function fetch_with_progress(event, request, pth, cache) {
 				statusText: response.statusText,
 				headers: response.headers,
 			})
-		).catch((err) => console.warn('[SW] cache.put failed:', err))
+		).catch((err) => console.error('[SW] cache.put failed:', err))
 	);
 
 	const client = event.clientId ? await self.clients.get(event.clientId) : null;
@@ -229,8 +224,8 @@ async function fetch_with_progress(event, request, pth, cache) {
 		async pull(controller) {
 			try {
 				const { done, value } = await reader.read();
-				if (done) {
-					if (client) {
+				if(done){
+					if(client){
 						client.postMessage({
 							type: 'SW_PROGRESS',
 							url: request.url,
@@ -249,12 +244,13 @@ async function fetch_with_progress(event, request, pth, cache) {
 				if(client){
 					const now = performance.now();
 					const percent = total ? Math.floor((loaded / total) * 100) : -1;
-					const shouldEmit =
-						percent === -1
-							? now - lastEmitTime >= 150
-							: percent !== lastPercent && (now - lastEmitTime >= 100 || percent === 100);
 
-					if (shouldEmit) {
+					const shouldEmit =
+						(percent === -1)
+							? ((now - lastEmitTime) >= 150)
+							: (percent !== lastPercent) && (((now - lastEmitTime) >= 100) || (percent === 100));
+
+					if(shouldEmit){
 						lastPercent = percent;
 						lastEmitTime = now;
 						client.postMessage({
@@ -266,7 +262,7 @@ async function fetch_with_progress(event, request, pth, cache) {
 						});
 					}
 				}
-			} catch (err) {
+			} catch(err){
 				controller.error(err);
 			}
 		},

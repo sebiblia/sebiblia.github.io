@@ -102,8 +102,11 @@ function read_json_obj(file_name) {
 
 function write_sw_module_file(obj, pth, pth_json){
 	const obj_out = JSON.stringify(obj, null, "  ");
+	const iso_date = new Date(Date.now()).toISOString();
 
 	const file_str = `
+
+export const last_mod = '${iso_date}';
 
 export const CACHE_NAME = '${THE_CACHE_NAME}';
 

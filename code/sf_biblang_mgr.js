@@ -2083,3 +2083,6 @@ async function calc_crono_op(robj, op){
 	robj.lverses = crono_verses;
 }
 
+/*
+CAMBIO sáb 26 dic 2026 19:08:20 -05
+*/

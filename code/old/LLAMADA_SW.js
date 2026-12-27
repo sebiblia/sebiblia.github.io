@@ -38,12 +38,12 @@ export async function register_sw() {
 // ============================================================================================================
 
 // code/sf_search_mgr.js
-const progressListeners = new Map(); // url -> (ratio) => void
+gvar.sw_listeners = new Map(); // url -> (ratio) => void
 
 navigator.serviceWorker?.addEventListener('message', (event) => {
 	const msg = event.data;
 	if (msg?.type !== 'SW_PROGRESS') return;
-	const cb = progressListeners.get(msg.url);
+	const cb = gvar.sw_listeners.get(msg.url);
 	if (!cb) return;
 	const ratio = msg.total > 0 ? Math.min(0.9, msg.loaded / msg.total) : 0.5;
 	cb(ratio);
@@ -60,7 +60,7 @@ async function import_file(bib_fl, fl_id) {
 	}
 
 	if (pbar) {
-		progressListeners.set(absUrl, (ratio) => {
+		gvar.sw_listeners.set(absUrl, (ratio) => {
 			pbar.value = ratio;
 		});
 	}
@@ -74,7 +74,7 @@ async function import_file(bib_fl, fl_id) {
 		add_dbg_log('FINISHED importing file ' + bib_fl);
 		return resp;
 	} finally {
-		progressListeners.delete(absUrl);
+		gvar.sw_listeners.delete(absUrl);
 		end_loading();
 	}
 }
