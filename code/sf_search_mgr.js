@@ -46,7 +46,7 @@ const WITH_AUX_BUTTON = false;
 export let gvar = {};
 
 const SERVICE_WORKER_PATH = "../ComaBIbliaServiceWorker.js";
-const RUN_WITH_SERVICE_WORKER = true;
+const RUN_WITH_SERVICE_WORKER = false;
 
 const MIN_VERSES_FOR_IDX_NAV = 300;
 
@@ -615,6 +615,8 @@ export async function start_srch_mgr(curr_lang){
 
 	if(RUN_WITH_SERVICE_WORKER){
 		register_service_worker();
+	} else {
+		await unregister_all_service_workers({ clearCaches: true });
 	}
 }
 
@@ -4237,4 +4239,47 @@ async function print_sw_internal_manifest() {
 	const data = await resp.json();
 	console.log('print_sw_internal_manifest:', data);
 	return data;
+}
+
+async function unregister_all_service_workers({ filter, clearCaches = false } = {}) {
+	const result = {
+		total: 0,
+		unregistered: 0,
+		failed: [],
+		cachesCleared: false,
+	};
+
+	if (!('serviceWorker' in navigator)) {
+		return result;
+	}
+
+	const registrations = await navigator.serviceWorker.getRegistrations();
+	const targets = typeof filter === 'function'
+		? registrations.filter(filter)
+		: registrations;
+
+	result.total = targets.length;
+
+	await Promise.all(
+		targets.map(async (reg) => {
+			try {
+				const ok = await reg.unregister();
+				if (ok) {
+					result.unregistered += 1;
+				} else {
+					result.failed.push({ scope: reg.scope, error: new Error('unregister() returned false') });
+				}
+			} catch (error) {
+				result.failed.push({ scope: reg.scope, error });
+			}
+		})
+	);
+
+	if (clearCaches && 'caches' in globalThis) {
+		const keys = await caches.keys();
+		await Promise.all(keys.map((key) => caches.delete(key)));
+		result.cachesCleared = true;
+	}
+
+	return result;
 }

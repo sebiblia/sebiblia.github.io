@@ -24,7 +24,7 @@ function get_node_algo(algorithm) {
 	return WEB_TO_NODE_HASH[key] ?? algorithm.replaceAll('-', '').toLowerCase();
 }
 
-async function calc_file_hash(filePath, algorithm = 'sha256') {
+async function calc_file_hash(filePath, algorithm = 'SHA-512') {
 	const hash = createHash(get_node_algo(algorithm));
 
 	await pipeline(
