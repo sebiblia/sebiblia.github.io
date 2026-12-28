@@ -20,6 +20,10 @@ import { DB_NAME, STORE_NAMES, open_db, write_db_obj, read_db_obj, delete_db_obj
 	list_dbs_and_versions,
 } from './sf_db_mgr.js';
 
+const SERVICE_WORKER_PATH = "../ComaBIbliaServiceWorker.js";
+const RUN_WITH_SERVICE_WORKER = false;
+
+
 const DEBUG_FILL_VERSES = false;
 const DEBUG_TEXT_ANA = false;
 const DEBUG_SCODS = false;
@@ -39,14 +43,11 @@ const DEBUG_TXTA_STGS = false;
 const DEBUG_LOAD_LOCAL_BIBLE = false;
 const DEBUG_SYNC_LOCAL_BIBLE = false;
 const DEBUG_FILTER_BIBS = false;
-const DEBUG_SW_MANIFEST = false;
+const DEBUG_SW_UPDATE = false;
 
 const WITH_AUX_BUTTON = false;
 
 export let gvar = {};
-
-const SERVICE_WORKER_PATH = "../ComaBIbliaServiceWorker.js";
-const RUN_WITH_SERVICE_WORKER = false;
 
 const MIN_VERSES_FOR_IDX_NAV = 300;
 
@@ -276,10 +277,6 @@ function init_menus(){
 	dv_search_butt.addEventListener('click', async function() {
 		if((gvar != null) && gvar.skip_click){ return; }
 		await do_select();
-		if(DEBUG_SW_MANIFEST && (gvar.DEBUG_SW_MANIFEST == null)){
-			gvar.DEBUG_SW_MANIFEST = true;
-			await print_sw_internal_manifest();
-		}
 	});
 
 	const dv_repeat_butt = document.getElementById(id_repeat_butt);
@@ -588,6 +585,7 @@ async function register_service_worker() {
 		// Resuelve relativo al archivo actual (code/sf_search_mgr.js) -> ../sw.js
 		const sw_url = new URL(SERVICE_WORKER_PATH, import.meta.url);
 		const reg = await navigator.serviceWorker.register(sw_url.href, { type: 'module' });
+		gvar.sw_scope = reg.scope;
 		console.log(`SW registrado: ${reg.scope}`);
 	} catch (err) {
 		console.error(`Error registrando SW: ${err}`);
@@ -613,10 +611,18 @@ export async function start_srch_mgr(curr_lang){
 		await do_select(conf);
 	}
 
-	if(RUN_WITH_SERVICE_WORKER){
-		register_service_worker();
-	} else {
-		await unregister_all_service_workers({ clearCaches: true });
+	try {
+		if(RUN_WITH_SERVICE_WORKER){
+			register_service_worker()
+				.catch((err) => { console.error('register_service_worker error.', err); });
+			update_cache()
+				.catch((err) => { console.error('update_cache error.', err); });
+		} else {
+			unregister_all_service_workers({ clearCaches: true })
+				.catch((err) => { console.error('unregister_all_service_workers error.', err); });
+		}
+	} catch(err) {
+		console.error(`ERROR WITH SW MANAGEMENT`, err);
 	}
 }
 
@@ -1396,11 +1402,17 @@ function read_storage_state(){
 		if(stat.local_bibs != null){
 			gvar.local_bibs = stat.local_bibs;
 		}
+		if(stat.sw_hashes != null){
+			gvar.sw_hashes = stat.sw_hashes;
+		}
 	}
 }
 
 function write_storage_state(){
 	let stat = {};
+	if(gvar.sw_hashes != null){
+		stat.sw_hashes = gvar.sw_hashes;
+	}
 	if(gvar.local_bibs != null){
 		console.log(`write_storage_state. SAVING gvar.local_bibs`);
 		console.log(gvar.local_bibs);
@@ -4223,24 +4235,6 @@ function bind_reader_history_file(dv_op_his){
 	});
 }
 
-async function print_sw_internal_manifest() {
-	const reg = await navigator.serviceWorker.getRegistration();
-	const scope = reg?.scope ?? new URL('../', location.href).href;
-	const manifestUrl = new URL(sw_json_fnam, scope).href;
-
-	const cache = await caches.open(CACHE_NAME);
-	const resp = await cache.match(manifestUrl);
-
-	if(! resp){
-		console.warn('Cache not fould:', manifestUrl);
-		return null;
-	}
-
-	const data = await resp.json();
-	console.log('print_sw_internal_manifest:', data);
-	return data;
-}
-
 async function unregister_all_service_workers({ filter, clearCaches = false } = {}) {
 	const result = {
 		total: 0,
@@ -4284,26 +4278,99 @@ async function unregister_all_service_workers({ filter, clearCaches = false } = 
 	return result;
 }
 
-async function get_cache_hashes(cache_nam, calc_hash, algo = 'SHA-512') {
-	if (!("caches" in window)) {
-		console.error("Cache Storage API not available in this context.");
+function to_rel_pth(url) {
+	const scope = gvar.sw_scope;
+	if(scope == null){ throw new Error(`scope == null`); }
+	const scopePath = new URL(scope).pathname.replace(/\/?$/, '/');
+	const pth = url.pathname.startsWith(scopePath)
+		? url.pathname.slice(scopePath.length)
+		: url.pathname.replace(/^\//, '');
+	return pth;
+}
+
+async function update_cache(algo = 'SHA-512') {
+	if (! ("caches" in window)) {
+		console.error(`! ("caches" in window)`);
 		return;
 	}
+	if(gvar.sw_hashes == null){ gvar.sw_hashes = {}; }
 
-	const cache = await caches.open(cache_nam);
+	const cache = await caches.open(CACHE_NAME);
 	const requests = await cache.keys();
-	const result = {};
+	const now_ms = Date.now();
+	const now_dt = new Date().toISOString();
 
+	console.log(`update_cache. UPDATING ${requests.length} CACHE entries in SW CACHE (${CACHE_NAME}).`);
+	let num_ok = 0;
 	for (const request of requests) {
 		const response = await cache.match(request);
-		if (!response) continue;
+		if(! response){
+			console.error(`! response`);
+			continue;
+		}
 
-		const buffer = await response.arrayBuffer();
-		const hash = await calc_hash(buffer, algo);
-		result[request.url] = hash;
+		const nxt_hash = {};
+
+		const iso_cached = response.headers.get("sw_cached_at");
+		const t_cached = Date.parse(iso_cached);
+		const bad_cached = Number.isNaN(t_cached);
+
+		const url = new URL(request.url);
+		const pth = to_rel_pth(url);
+
+		if(DEBUG_SW_UPDATE){ console.log(`CACHE SW. UPDATING ${pth}`); }
+
+		if(bad_cached){
+			if(gvar.sw_hashes[pth] != null){ delete gvar.sw_hashes[pth]; }
+			await cache.delete(request);
+			console.log(`CACHE SW. DELETING ${pth}. Case bad cache date`);
+			continue;
+		}
+
+		if(all_cached[pth] == null){
+			if(gvar.sw_hashes[pth] != null){ delete gvar.sw_hashes[pth]; }
+			await cache.delete(request);
+			console.log(`CACHE SW. DELETING ${pth}. Case (all_cached[pth] == null)`);
+			continue;
+		}
+
+		let calc_h = false;
+		const prv_hash = gvar.sw_hashes[pth];
+		if(prv_hash == null){ calc_h = true; }
+		else {
+
+			const t_hashed = Date.parse(prv_hash.date);
+			const bad_hashed = Number.isNaN(t_hashed);
+			if(bad_hashed || (t_hashed < t_cached)) { calc_h = true; }
+
+			if(bad_hashed || (t_hashed > now_ms)) { calc_h = true; }
+
+			if(prv_hash.hash == null){ calc_h = true; }
+		}
+
+		let c_hash = null;
+		if(calc_h){
+			const buffer = await response.arrayBuffer();
+			c_hash = await calc_hash(buffer, algo);
+		} else {
+			c_hash = prv_hash.hash;
+		}
+
+		const manif_hash = all_cached[pth];
+		if(c_hash != manif_hash){
+			if(gvar.sw_hashes[pth] != null){ delete gvar.sw_hashes[pth]; }
+			await cache.delete(request);
+			console.log(`CACHE SW. DELETING ${pth}. Case hash_in_cache=\n${c_hash} != hash_in_manifest=\n${manif_hash}`);
+			continue;
+		}
+
+		nxt_hash.date = now_dt;
+		nxt_hash.hash = c_hash;
+		gvar.sw_hashes[pth] = nxt_hash;
+		if(DEBUG_SW_UPDATE){ console.log(`CACHE SW. UPDATED HASH for ${pth} OK.`); }
+		num_ok++;
 	}
-
-	return result;
+	console.log(`update_cache. UPDATED OK ${num_ok} CACHE entries in SW CACHE (${CACHE_NAME}).`);
 }
 
 async function calc_hash(data, algo = 'SHA-512') {
