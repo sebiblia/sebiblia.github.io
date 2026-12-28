@@ -4,8 +4,7 @@ import { diffSequence } from './sf_diff_sequence.js';
 import { distance, closest,  } from './sf_word_dist.js';
 import { add_dbg_log, } from './sf_biblang_mgr.js';
 import { scroll_to_top, } from './sf_select_option_mgr.js';
-import { read_db_obj, } from './sf_db_mgr.js';
-
+import { write_db_obj, read_db_obj, } from './sf_db_mgr.js';
 
 
 const DEBUG_BIBLE_MGR = false;
@@ -14,6 +13,7 @@ const DEBUG_NOT_COMMON = false;
 const DEBUG_FILL_BIBOBJ = false;
 const DEBUG_VSTXT = false;
 const DEBUG_GET_SDEF = false;
+const DEBUG_IMPORT_OBJ = true;
 
 export const CLOSING_STRONG_CHAR = '_'; 	// to avoid html conflicts H1 ... H6 headers
 
@@ -1666,6 +1666,43 @@ function end_pbar(){
 	}
 }
 
-/*
-CAMBIO sáb 26 dic 2026 19:07:59 -05
-*/
+function cmp_iso_dates(dt1, dt2){
+	let cmp = -4;
+	try{
+		const t1 = Date.parse(dt1);
+		const t2 = Date.parse(dt2);
+		if(t1 < t2){ cmp = -1; }
+		else if(t2 < t1){ cmp = 1; }
+		else { cmp = 0;	}
+	} catch(err) {
+		cmp = -3;
+	}
+	return cmp;
+}
+
+async function import_bibobject(loc_fl, locid, gname, oname){
+	let obj = null;
+	try{
+		const db_obj = await read_db_obj(loc_fl).catch(() => null);
+		if(DEBUG_IMPORT_OBJ && (db_obj != null)){ console.log(`import_object. READ db_obj.id=${loc_fl}`); }
+		if(db_obj != null){
+			const otm = db_obj?.data?.otm ?? null;
+			const obi = db_obj?.data?.obi ?? null;
+			gvar[gname][locid] = obi;
+			return;
+		}
+		const md_loc = await import_file(loc_fl, locid);
+		gvar[gname][locid] = md_loc[oname];
+
+		if(gvar[gname][locid] != null){
+			const nw_db_obj = {};
+			nw_db_obj.otm = new Date().toISOString();
+			nw_db_obj.obi = gvar[gname][locid];
+			await write_db_obj(loc_fl, nw_db_obj);
+		}
+
+	} catch(err){
+		gvar[gname][locid] = null;
+		obj = null;
+	}
+}

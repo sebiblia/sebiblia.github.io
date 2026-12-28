@@ -105,7 +105,7 @@ $(JSROOTS_DIR)/ROOTS_SCOD.js
 # Suppresses display of executed commands
 # $(VERBOSE).SILENT:
 
-default_rule: $(CRI_BIB) $(CRI_SBIB) $(CRI_SCOD) $(SLOCS) $(LOCS) $(SOCUS) $(OTHER)
+default_rule: $(BASE_DIR)/LAST_UPDATE.js
 	@echo "Finished building all critical js files."
 
 	
@@ -127,6 +127,13 @@ default_rule: $(CRI_BIB) $(CRI_SBIB) $(CRI_SCOD) $(SLOCS) $(LOCS) $(SOCUS) $(OTH
 #---------------------------------------------------------
 # GENERATING RULES
 #
+
+#-----------------
+# UPDATE_DATE_FILE
+
+$(BASE_DIR)/LAST_UPDATE.js: $(CRI_BIB) $(CRI_SBIB) $(CRI_SCOD) $(SLOCS) $(LOCS) $(SOCUS) $(OTHER)
+	$(BASH) $(BASE_DIR)/gen_update_date_file.sh
+
 
 #-----------------
 # ALL CRI	
@@ -364,5 +371,6 @@ $(JSLOC_DIR)/GRE_TRA.js: $(JSLOC_SRC)/mini_GRE_strong_analysis.txt
 
 $(SOCUS): $(TRA_DIR)/KJVs_bib.tab $(TRA_DIR)/RVAs_bib.tab $(CRI_TAB)
 	$(BASH) $(JSSOCUS_DIR)/gen_all_SOCUS_sh
+
 
 
