@@ -4,7 +4,8 @@ import { diffSequence } from './sf_diff_sequence.js';
 import { distance, closest,  } from './sf_word_dist.js';
 import { add_dbg_log, } from './sf_biblang_mgr.js';
 import { scroll_to_top, } from './sf_select_option_mgr.js';
-import { write_db_obj, read_db_obj, } from './sf_db_mgr.js';
+import { write_db_obj, read_db_obj, update_db_obj, } from './sf_db_mgr.js';
+import { DATA_UPDATE_ISO_DATE, } from '../data/LAST_UPDATE.js';
 
 
 const DEBUG_BIBLE_MGR = false;
@@ -14,6 +15,7 @@ const DEBUG_FILL_BIBOBJ = false;
 const DEBUG_VSTXT = false;
 const DEBUG_GET_SDEF = false;
 const DEBUG_IMPORT_OBJ = true;
+const DEBUG_SKIP_DB_IMPORT_OBJ = false;
 
 export const CLOSING_STRONG_CHAR = '_'; 	// to avoid html conflicts H1 ... H6 headers
 
@@ -811,9 +813,11 @@ async function import_local_vrefs(locid){
 		return;
 	}
 	const loc_fl = local_vrefs_files[locid];
-	const md_loc = await import_file(loc_fl, locid);
-	
-	gvar.full_vrefs[locid] = md_loc.verse_refs;
+
+	await import_bibobject(loc_fl, locid, 'full_vrefs', 'verse_refs');
+
+	//const md_loc = await import_file(loc_fl, locid);
+	//gvar.full_vrefs[locid] = md_loc.verse_refs;
 }
 
 export async function get_local_text(locid, idtxt){
@@ -838,9 +842,11 @@ async function import_local_text(locid){
 		return;
 	}
 	const loc_fl = local_text_files[locid];
-	const md_loc = await import_file(loc_fl, locid);
-	
-	gvar.full_local_text[locid] = md_loc.loc_txt;
+
+	await import_bibobject(loc_fl, locid, 'full_local_text', 'loc_txt');
+
+	//const md_loc = await import_file(loc_fl, locid);
+	//gvar.full_local_text[locid] = md_loc.loc_txt;
 }
 
 export async function get_bible_verse(bib_cod, book, chapter, verse){
@@ -872,13 +878,12 @@ async function import_file(bib_fl, fl_id){
 }
 
 async function import_bible(bib_cod){
-	if(gvar.full_bible == null){
-		gvar.full_bible = {};
-	}
+	if(gvar.full_bible == null){ gvar.full_bible = {}; }
+	if(gvar.selected_bibs == null){ gvar.selected_bibs = {}; }
 	if(gvar.full_bible[bib_cod] != null){
 		return;
 	}
-	if((gvar.selected_bibs != null) && (gvar.selected_bibs[bib_cod] != null)){
+	if(gvar.selected_bibs[bib_cod] != null){
 		const binfo = gvar.selected_bibs[bib_cod];
 		const locbib = await read_db_obj(binfo.bibkk);
 		if((locbib.data != null) && (locbib.data.verses != null)){
@@ -890,9 +895,11 @@ async function import_bible(bib_cod){
 		return;
 	}
 	const bib_fl = local_bible_files[bib_cod];
-	const md_bib = await import_file(bib_fl, bib_cod);
-	
-	gvar.full_bible[bib_cod] = md_bib.bib_verses;	
+
+	await import_bibobject(bib_fl, bib_cod, 'full_bible', 'bib_verses');
+
+	//const md_bib = await import_file(bib_fl, bib_cod);
+	//gvar.full_bible[bib_cod] = md_bib.bib_verses;
 }
 
 export function get_citation(bibobj){
@@ -1095,19 +1102,22 @@ async function import_scodes(bib_cod){
 		return;
 	}
 	const scod_fl = local_scods_files[bib_cod];
-	const md_scod = await import_file(scod_fl, bib_cod);
-	
-	gvar.full_scodes[bib_cod] = md_scod.scode_verses;	
+
+	await import_bibobject(scod_fl, bib_cod, 'full_scodes', 'scode_verses');
+
+	//const md_scod = await import_file(scod_fl, bib_cod);
+	//gvar.full_scodes[bib_cod] = md_scod.scode_verses;
 }
 
 export async function get_scode_mutus(scode){
 	try{
-		await import_smutus();
-		
-		let resp = gvar.full_smutus[scode];
-		if(resp == null){
-			resp = "";
+		//await import_smutus();
+		if(gvar.full_smutus == null){ gvar.full_smutus = {}; }
+		const id_smuts = "SMUTUS";
+		if(gvar.full_smutus[id_smuts] == null){
+			await import_bibobject(local_smutus_file, id_smuts, 'full_smutus', 'loc_txt');
 		}
+		const resp = gvar.full_smutus?.[id_smuts]?.[scode] ?? "";
 		return resp;
 	} catch {
 		console.error("FAILED get_scode_mutus " + scode);
@@ -1115,38 +1125,48 @@ export async function get_scode_mutus(scode){
 	}
 }
 
+/*
 async function import_smutus(){
 	if(gvar.full_smutus != null){
 		return;
 	}
+
 	const md_smutus = await import_file(local_smutus_file, "SMUTUS");
-	
-	gvar.full_smutus = md_smutus.loc_txt;	
-}
+	gvar.full_smutus = md_smutus.loc_txt;
+}*/
 
 export async function get_scode_roots(scode){
 	try{
-		await import_sroots();
+		if(gvar.full_sroots == null){ gvar.full_sroots = {}; }
+		const id_sroo = "SROOTS";
+		if(gvar.full_sroots[id_sroo] == null){
+			await import_bibobject(local_sroots_file, id_sroo, 'full_sroots', 'loc_txt');
+		}
+		const resp = gvar.full_sroots?.[id_sroo]?.[scode] ?? "";
+		return resp;
+
+		/*await import_sroots();
 		
 		let resp = gvar.full_sroots[scode];
 		if(resp == null){
 			resp = "";
 		}
-		return resp;
+		return resp;*/
 	} catch {
 		console.error("FAILED get_scode_roots " + scode);
 		return null;
 	}
 }
 
+/*
 async function import_sroots(){
 	if(gvar.full_sroots != null){
 		return;
 	}
+
 	const md_sroots = await import_file(local_sroots_file, "SROOTS");
-	
-	gvar.full_sroots = md_sroots.loc_txt;	
-}
+	gvar.full_sroots = md_sroots.loc_txt;
+}*/
 
 function get_loaded_files_from(file_names, loaded){
 	if(loaded == null){
@@ -1375,9 +1395,11 @@ async function import_stra_text(straid){
 		return;
 	}
 	const loc_fl = stra_text_files[straid];
-	const md_loc = await import_file(loc_fl, straid);
-	
-	gvar.full_stra_text[straid] = md_loc.all_stra;
+
+	await import_bibobject(loc_fl, straid, 'full_stra_text', 'all_stra');
+
+	//const md_loc = await import_file(loc_fl, straid);
+	//gvar.full_stra_text[straid] = md_loc.all_stra;
 }
 
 async function import_socu_text(socuid){
@@ -1391,9 +1413,11 @@ async function import_socu_text(socuid){
 		return;
 	}
 	const loc_fl = socu_text_files[socuid];
-	const md_loc = await import_file(loc_fl, socuid);
-	
-	gvar.full_socu_text[socuid] = md_loc.all_socu;
+
+	await import_bibobject(loc_fl, socuid, 'full_socu_text', 'all_socu');
+
+	//const md_loc = await import_file(loc_fl, socuid);
+	//gvar.full_socu_text[socuid] = md_loc.all_socu;
 }
 
 export async function import_crono_bib(){
@@ -1426,7 +1450,9 @@ async function get_sword_sdefs(rq_lang){
 		return null;
 	}
 
-	try{
+	await import_bibobject(the_fnm, lang, 'full_sword_sdefs', 'sdic');
+
+	/*try{
 		const md_scod = await import_file(the_fnm, lang);
 
 		gvar.full_sword_sdefs[lang] = md_scod.sdic;
@@ -1434,7 +1460,7 @@ async function get_sword_sdefs(rq_lang){
 	} catch {
 		console.error("Cannot import file" + the_fnm);
 		return null;
-	}
+	}*/
 
 	return gvar.full_sword_sdefs[lang];
 }
@@ -1503,7 +1529,9 @@ async function get_sword_sdic(rq_lang){
 		return null;
 	}
 
-	try{
+	await import_bibobject(the_fnm, lang, 'full_sword_sdic', 'sdic');
+
+	/*try{
 		const md_scod = await import_file(the_fnm, lang);
 
 		gvar.full_sword_sdic[lang] = md_scod.sdic;
@@ -1511,7 +1539,7 @@ async function get_sword_sdic(rq_lang){
 	} catch {
 		console.error("Cannot import file" + the_fnm);
 		return null;
-	}
+	}*/
 
 	return gvar.full_sword_sdic[lang];
 }
@@ -1667,7 +1695,7 @@ function end_pbar(){
 }
 
 function cmp_iso_dates(dt1, dt2){
-	let cmp = -4;
+	let cmp = 5;
 	try{
 		const t1 = Date.parse(dt1);
 		const t2 = Date.parse(dt2);
@@ -1675,34 +1703,48 @@ function cmp_iso_dates(dt1, dt2){
 		else if(t2 < t1){ cmp = 1; }
 		else { cmp = 0;	}
 	} catch(err) {
-		cmp = -3;
+		cmp = 4;
 	}
 	return cmp;
 }
 
 async function import_bibobject(loc_fl, locid, gname, oname){
-	let obj = null;
 	try{
-		const db_obj = await read_db_obj(loc_fl).catch(() => null);
+		let db_obj = null;
+		if(! DEBUG_SKIP_DB_IMPORT_OBJ){
+			db_obj = await read_db_obj(loc_fl).catch(() => null);
+		}
 		if(DEBUG_IMPORT_OBJ && (db_obj != null)){ console.log(`import_object. READ db_obj.id=${loc_fl}`); }
 		if(db_obj != null){
 			const otm = db_obj?.data?.otm ?? null;
-			const obi = db_obj?.data?.obi ?? null;
-			gvar[gname][locid] = obi;
-			return;
+			if(otm != null){
+				const tm_ok = (cmp_iso_dates(DATA_UPDATE_ISO_DATE, otm) < 0);
+				const obi = db_obj?.data?.obi ?? null;
+				if(tm_ok && (obi != null)){
+					if(DEBUG_IMPORT_OBJ && (db_obj != null)){ console.log(`import_object. OBJECT OK db_obj.id=${loc_fl}`); }
+					gvar[gname][locid] = obi;
+					return;
+				}
+			}
 		}
+		db_obj = null;
+		gvar[gname][locid] = null;
+
 		const md_loc = await import_file(loc_fl, locid);
 		gvar[gname][locid] = md_loc[oname];
 
-		if(gvar[gname][locid] != null){
-			const nw_db_obj = {};
-			nw_db_obj.otm = new Date().toISOString();
-			nw_db_obj.obi = gvar[gname][locid];
-			await write_db_obj(loc_fl, nw_db_obj);
+		if(! DEBUG_SKIP_DB_IMPORT_OBJ){
+			if(gvar[gname][locid] != null){
+				const nw_db_obj = {};
+				nw_db_obj.otm = new Date().toISOString();
+				nw_db_obj.obi = gvar[gname][locid];
+				await update_db_obj(loc_fl, nw_db_obj);
+				if(DEBUG_IMPORT_OBJ){ console.log(`import_object. UPDATED OBJECT db_obj.id=${loc_fl}`); }
+			}
 		}
 
 	} catch(err){
+		console.error(`import_object. ERROR with`, err);
 		gvar[gname][locid] = null;
-		obj = null;
 	}
 }

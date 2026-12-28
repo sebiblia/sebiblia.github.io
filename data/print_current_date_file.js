@@ -14,7 +14,7 @@ async function main_print_curr_date(){
 
 	const file_str = `
 
-export const UPDATE_ISO_DATE = "${dt}";
+export const DATA_UPDATE_ISO_DATE = "${dt}";
 
 `;
 

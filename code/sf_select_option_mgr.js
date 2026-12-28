@@ -7,6 +7,7 @@ const DEBUG_SEL_OPTIONS = false;
 const DEBUG_SCROLL = false;
 
 export function get_new_dv_under(dv_header, id_dv, toggle_op){
+	if(dv_header == null){ return null; }
 	//if(DEBUG_SEL_OPTIONS){ console.log("get_new_dv_under " + dv_header.id); }
 	let dv_options = document.getElementById(id_dv);
 	if(dv_options != null){

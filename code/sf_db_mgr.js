@@ -61,6 +61,34 @@ export async function write_db_obj(obj_id, obj_data, store_nm = st_biblias) {
 	});
 }
 
+export async function update_db_obj(obj_id, obj_data, store_nm = st_biblias) {
+	const db = await open_db();
+
+	return new Promise((resolve, reject) => {
+		const tx = db.transaction(store_nm, "readwrite");
+		const store = tx.objectStore(store_nm);
+
+		store.put({
+			id: obj_id,
+			data: obj_data,
+			updated: Date.now(),
+		});
+
+		tx.oncomplete = () => {
+			db.close();
+			resolve();
+		};
+		tx.onerror = () => {
+			db.close();
+			reject(tx.error);
+		};
+		tx.onabort = () => {
+			db.close();
+			reject(tx.error ?? new Error("Transacción abortada"));
+		};
+	});
+}
+
 export async function read_db_obj(obj_id, store_nm = st_biblias) {
 	const db = await open_db();
 
@@ -87,6 +115,67 @@ export async function read_db_obj(obj_id, store_nm = st_biblias) {
 		};
 	});
 }
+
+/*
+export async function read_db_obj(obj_id, store_nm = st_biblias) {
+	const db = await open_db();
+	let closed = false;
+
+	const closeDb = () => {
+		if (!closed) {
+			closed = true;
+			try {
+				db.close();
+			} catch {
+				// ignorar si ya estaba cerrada
+			}
+		}
+	};
+
+	try {
+		return await new Promise((resolve, reject) => {
+			let settled = false;
+			const finishResolve = (val) => {
+				if (!settled) {
+					settled = true;
+					closeDb();
+					resolve(val);
+				}
+			};
+			const finishReject = (err) => {
+				if (!settled) {
+					settled = true;
+					closeDb();
+					reject(err);
+				}
+			};
+
+			const tx = db.transaction(store_nm, "readonly");
+			const store = tx.objectStore(store_nm);
+			const req = store.get(obj_id);
+			let result = null;
+
+			req.onsuccess = () => {
+				result = req.result ?? null;
+			};
+			req.onerror = () => {
+				finishReject(req.error ?? new Error("Error en petición IndexedDB"));
+			};
+			tx.onerror = () => {
+				finishReject(tx.error ?? new Error("Error en transacción IndexedDB"));
+			};
+			tx.onabort = () => {
+				finishReject(tx.error ?? new Error("Transacción abortada"));
+			};
+			tx.oncomplete = () => {
+				finishResolve(result);
+			};
+		});
+	} catch (err) {
+		closeDb();
+		throw err;
+	}
+}*/
 
 export async function delete_db_obj(obj_id, store_nm = st_biblias) {
 	const db = await open_db();

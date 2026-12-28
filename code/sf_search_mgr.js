@@ -1930,12 +1930,14 @@ function toggle_scod_actions(dv_def, scod){
 	const dv_to_scroll = null;
 	const toggle_op = null;
 	const dv_scod_acts = toggle_select_option(dv_def, id_menu, ops, clk_fn, cls_men, cls_itm, dv_to_scroll, toggle_op);
-	dv_scod_acts.when_remove_fn = () => {
-		const dv_def = document.getElementById(id_full_scod_def);
-		if(dv_def != null){
-			dv_def.remove();
-		}
-	};
+	if(dv_scod_acts != null){
+		dv_scod_acts.when_remove_fn = () => {
+			const dv_def = document.getElementById(id_full_scod_def);
+			if(dv_def != null){
+				dv_def.remove();
+			}
+		};
+	}
 	return dv_scod_acts;
 }
 
