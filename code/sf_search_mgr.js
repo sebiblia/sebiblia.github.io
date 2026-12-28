@@ -61,6 +61,7 @@ const SUF_SCOD_DEF = "_scod_def";
 const SUF_VERSE_TXT = "_verse_txt";
 const SUF_VERSE_PRE = "_verse_pre";
 
+export const id_select = "id_select";
 const id_verses = "id_verses";		// used in sf_bible_mgr.js NEVER change it.
 const id_menus = "id_menus";
 const id_grid_text_analysis = "id_grid_text_analysis";
@@ -70,7 +71,6 @@ const id_search_butt = "id_search_butt";
 const id_repeat_butt = "id_repeat_butt";
 const id_back_butt = "id_back_butt";
 const id_forward_butt = "id_forward_butt";
-const id_select = "id_select";
 const id_search = "id_search";
 const id_dbg_data = "id_dbg_data";
 const id_history = "id_history";
@@ -371,6 +371,8 @@ function set_ui_conf(conf){
 }
 
 async function do_select(prv_conf){
+	gvar.id_load_file_caller = id_select;
+
 	const dv_old_tes = document.getElementById("id_old_test");
 	const oldt = dv_old_tes.innerHTML.trim();
 	const dv_new_tes = document.getElementById("id_new_test");
@@ -460,7 +462,7 @@ function init_handlers(){
 }
 
 function  add_verses_drag_handler(){
-	const zona = document.getElementById(id_verses);
+	const dv_verses = document.getElementById(id_verses);
 	let startX = 0;
 	let startY = 0;
 	let startTime = 0;
@@ -469,16 +471,16 @@ function  add_verses_drag_handler(){
 	const tiempoMaxRapido = 250; // ms: menos de esto = rápido; más = lento
 	const umbralDistancia = 50;
 
-	zona.style.touchAction = 'pan-y';
+	dv_verses.style.touchAction = 'pan-y';
 
-	zona.addEventListener('pointerdown', (e) => {
+	dv_verses.addEventListener('pointerdown', (e) => {
 		startX = e.clientX;
 		startY = e.clientY;
 		huboArrastre = false;
 		startTime = performance.now();
 	});
 
-	zona.addEventListener('pointermove', (e) => {
+	dv_verses.addEventListener('pointermove', (e) => {
 		if (huboArrastre) return;
 		const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
 		if (dist > umbralClic) {
@@ -487,7 +489,7 @@ function  add_verses_drag_handler(){
 	});
 
 	// Fase de captura (tercer argumento = true) para atrapar el click antes que llegue al hijo
-	zona.addEventListener('click', (e) => {
+	dv_verses.addEventListener('click', (e) => {
 			if (huboArrastre) {
 			e.preventDefault();
 			e.stopPropagation();
@@ -497,7 +499,7 @@ function  add_verses_drag_handler(){
 		true
 	);
 
-	zona.addEventListener('pointerup', (e) => {
+	dv_verses.addEventListener('pointerup', (e) => {
 		if (!huboArrastre) return;
 
 		const deltaX = e.clientX - startX;
@@ -720,6 +722,7 @@ async function fill_sdefs(bl_obj){
 		
 		dv_def.addEventListener('click', function() {
 			if((gvar != null) && gvar.skip_click){ return; }
+			gvar.id_load_file_caller = id_select;
 			const dv_scod_acts = toggle_scod_actions(dv_def, scod);
 			toggle_scod_full_def(dv_scod_acts, scod);
 			scroll_to_top(dv_def);
@@ -1469,8 +1472,11 @@ async function toggle_text_analysis(dv_txt, bibobj, bl_obj){
 	
 	var dv_ana = get_new_dv_under(dv_txt, id_grid_text_analysis);
 	if(dv_ana == null){
+		gvar.id_load_file_caller = id_select;
 		return;
 	}
+	gvar.id_load_file_caller = bibobj.id_dv_ver;
+
 	dv_ana.when_remove_fn = () => {
 		set_orig_txt(bibobj);
 	};
@@ -1725,6 +1731,7 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 			end_tok_menu(dv_ops, dv_expr);
 		}
 		if(idx_sel == 3){
+			gvar.id_load_file_caller = id_tggl_menu;
 			const roots = await get_scode_roots(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_roots");
@@ -1737,6 +1744,7 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 			toggle_scod_subops(dv_ops, scod, id_tggl_menu, idx_sel, subops);
 		}
 		if(idx_sel == 4){
+			gvar.id_load_file_caller = id_tggl_menu;
 			const mutus = await get_scode_mutus(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_mutus");
@@ -1760,6 +1768,11 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 	const dv_to_scroll = null;
 	const toggle_op = null;
 	const dv_togg = toggle_select_option(dv_up, id_tggl_menu, ops, clk_fn, cls_men, cls_itm, dv_to_scroll, toggle_op);
+	if(dv_togg != null){
+		gvar.id_load_file_caller = id_tggl_menu;
+	} else {
+		gvar.id_load_file_caller = id_select;
+	}
 	return dv_togg;
 }
 
@@ -1881,6 +1894,7 @@ function toggle_scod_actions(dv_def, scod){
 			await do_select();
 		}
 		if(idx_sel == 2){
+			gvar.id_load_file_caller = id_menu;
 			const roots = await get_scode_roots(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_roots");
@@ -1893,6 +1907,7 @@ function toggle_scod_actions(dv_def, scod){
 			toggle_scod_subops(dv_ops, scod, id_menu, idx_sel, subops);
 		}
 		if(idx_sel == 3){
+			gvar.id_load_file_caller = id_menu;
 			const mutus = await get_scode_mutus(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_mutus");
@@ -3211,8 +3226,11 @@ async function toggle_scod_full_def(dv_def, scod, lang){
 
 	var dv_txt = get_new_dv_under(dv_def, id_full_scod_def);
 	if(dv_txt == null){
+		gvar.id_load_file_caller = id_select;
 		return;
 	}
+	gvar.id_load_file_caller = id_full_scod_def;
+
 	dv_txt.classList.add("full_width");
 	dv_txt.style.whiteSpace = 'pre-wrap';
 

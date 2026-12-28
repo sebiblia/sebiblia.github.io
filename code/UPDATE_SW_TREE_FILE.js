@@ -127,7 +127,7 @@ async function main_update_sw_tree(){
 	}
 
 	const exts = ['.js', '.json', '.wasm', '.jsm', '.html', '.htm', '.css', '.png', '.jpg', '.webp', '.gif', '.ttf', ];
-	const dirs = ['data', 'code', 'fonts', 'img', 'en', 'es', ];
+	const dirs = ['code', 'fonts', 'img', 'en', 'es', ];
 
 	let sw_base_dir = process.argv[2];
 	if(sw_base_dir.endsWith('/')){

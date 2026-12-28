@@ -1,5 +1,5 @@
 
-import { gvar, } from './sf_search_mgr.js';
+import { gvar, id_select, } from './sf_search_mgr.js';
 import { diffSequence } from './sf_diff_sequence.js';
 import { distance, closest,  } from './sf_word_dist.js';
 import { add_dbg_log, } from './sf_biblang_mgr.js';
@@ -320,9 +320,9 @@ const ascii_to_may_greek = {
 export async function get_text_analysis(bibobj, bl_obj){
 	let full_ana = null;
 	try{
-		gvar.curr_dv_ver_id = bibobj.id_dv_ver;		// UGLY. It is to show the loding image under the right verse. 
+		//gvar.curr_dv_ver_id = bibobj.id_dv_ver;		// UGLY. It is to show the loding image under the right verse.
 		full_ana = await calc_text_analysis(bibobj, bl_obj);
-		gvar.curr_dv_ver_id = null;
+		//gvar.curr_dv_ver_id = null;
 	} catch(err){
 		add_dbg_log("ERROR in get_text_analysis");
 		add_dbg_log("" + `.${bibobj.cri_txt};${bibobj.book}.${bibobj.chapter}:${bibobj.verse}`);
@@ -867,7 +867,7 @@ export async function get_bible_verse(bib_cod, book, chapter, verse){
 }
 
 async function import_file(bib_fl, fl_id){
-	await start_loading(bib_fl, fl_id, true);
+	await start_loading(bib_fl, fl_id);
 	add_dbg_log("importing file " + bib_fl);
 
 	const resp = await import(bib_fl);
@@ -1278,7 +1278,7 @@ async function is_cached(url) {
 	return false;
 }
 
-async function start_loading(file_nam, fl_id, use_pbar){
+async function start_loading(file_nam, fl_id){
 	if(in_nodejs()){	// working from node
 		return;
 	}
@@ -1300,40 +1300,40 @@ async function start_loading(file_nam, fl_id, use_pbar){
 		return;
 	}
 	
-	const dv_verses = document.getElementById(id_verses);
-	let dv_ver_to_ana = null;
-	if(gvar.curr_dv_ver_id != null){
-		dv_ver_to_ana = document.getElementById(gvar.curr_dv_ver_id);
-	}
-	
 	const msg_ld = gvar.all_msg.loading;
 	const tag_fl_nam = `<div class="file_loading_name"><a class="exam_ref" href=${file_nam}>${msg_ld} ${fl_id}</a> ${msg_in_cache}</div><br>`;
-	let tag_img = `<img id="${id_ui_loading}" class="file_loading_img" width="100%" src="${loading_img}">`;
-	if(use_pbar){
-		tag_img = `<progress id="${id_ui_loading}" class="download_bar" value="0" max="1"></progress>`;
-	}
+	const tag_img = `<progress id="${id_ui_loading}" class="download_bar" value="0" max="1"></progress>`;
 	
 	dv_loading = document.createElement("div");
 	dv_loading.id = id_dv_loading;
 	dv_loading.innerHTML = tag_fl_nam + tag_img;
 	
+	const id_caller = gvar.id_load_file_caller ?? id_select;
+	const dv_header = document.getElementById(id_caller);
+	if(dv_header != null){
+		dv_header.after(dv_loading);
+	}
+
+	await download_file(file_nam);
+
+	/*
+	const dv_verses = document.getElementById(id_verses);
+	let dv_ver_to_ana = null;
+	if(gvar.curr_dv_ver_id != null){
+		dv_ver_to_ana = document.getElementById(gvar.curr_dv_ver_id);
+	}
+
 	let dv_to_scroll = dv_verses;
 	if(dv_ver_to_ana != null){
 		dv_ver_to_ana.insertAdjacentElement('afterend', dv_loading);
 		dv_to_scroll = dv_ver_to_ana;
 	} else {
 		dv_verses.prepend(dv_loading);
-	}
-	
-	if(! use_pbar){
-		const img_elem = document.getElementById(id_ui_loading);
-		await img_renderized(img_elem);
-	} else {
-		await download_file(file_nam);
-	}
-	
+	}*/
+	//gvar.id_load_file_caller = id_select;
+
+
 	//scroll_to_top(dv_to_scroll);
-	
 	//await new Promise(resolve => setTImeout(resolve, 0));
 }
 
@@ -1626,72 +1626,6 @@ async function init_sw_listener(){
 		pbar.value = ratio;
 		await new Promise((rr) => requestAnimationFrame(rr));
 	});
-}
-
-async function import_file_sw(bib_fl, fl_id) {
-	if(gvar.sw_listeners == null){ gvar.sw_listeners = new Map(); } // url -> performance.now()
-	const abs_url = new URL(bib_fl, window.location.href).href;
-
-	const tm = performance.now();
-	if(gvar.sw_listeners.size == 0){ gvar.sw_min_listener_tm = tm; }
-	gvar.sw_listeners.set(abs_url, tm);
-
-	start_pbar(bib_fl, fl_id);
-
-	try {
-		add_dbg_log('importing file ' + bib_fl);
-		const resp = await import(bib_fl);
-		add_dbg_log('FINISHED importing file ' + bib_fl);
-		return resp;
-	} finally {
-		gvar.sw_listeners.delete(abs_url);
-		gvar.sw_min_listener_tm = Math.min(...gvar.sw_listeners.values());
-		delete gvar.sw_min_owner;
-		end_pbar();
-	}
-}
-
-function start_pbar(file_nam, fl_id){
-	if(in_nodejs()){	// working from node
-		return;
-	}
-
-	let dv_loading = document.getElementById(id_dv_loading);
-	if(dv_loading != null){
-		return;
-	}
-
-	const dv_verses = document.getElementById(id_verses);
-	let dv_ver_to_ana = null;
-	if(gvar.curr_dv_ver_id != null){
-		dv_ver_to_ana = document.getElementById(gvar.curr_dv_ver_id);
-	}
-
-	const msg_ld = gvar.all_msg.loading;
-	const tag_fl_nam = `<div class="file_loading_name"><a class="exam_ref" href=${file_nam}>${msg_ld} ${fl_id}</a></div><br>`;
-	const tag_img = `<progress id="${id_ui_loading}" class="download_bar" value="0" max="1"></progress>`;
-
-	dv_loading = document.createElement("div");
-	dv_loading.id = id_dv_loading;
-	dv_loading.innerHTML = tag_fl_nam + tag_img;
-
-	let dv_to_scroll = dv_verses;
-	if(dv_ver_to_ana != null){
-		dv_ver_to_ana.insertAdjacentElement('afterend', dv_loading);
-		dv_to_scroll = dv_ver_to_ana;
-	} else {
-		dv_verses.prepend(dv_loading);
-	}
-}
-
-function end_pbar(){
-	if(in_nodejs()){	// working from node
-		return;
-	}
-	let dv_loading = document.getElementById(id_dv_loading);
-	if(dv_loading != null){
-		dv_loading.remove();
-	}
 }
 
 function cmp_iso_dates(dt1, dt2){
