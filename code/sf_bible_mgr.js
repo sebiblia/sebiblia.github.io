@@ -1212,7 +1212,7 @@ async function download_file(file_nam) {
 			break;
 		}
 		num_recv += value.length;
-		if(pbar != null){
+		if((pbar != null) && (full_len > 0) && (num_recv > 0) && (num_recv < full_len)){
 			pbar.value = num_recv / full_len;
 		}
 	}
