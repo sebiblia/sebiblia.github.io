@@ -246,6 +246,43 @@ function reset_crono(){
 	gvar.biblang.crono_op = false;
 }
 
+function reset_progress(){
+	gvar.biblang.pbar_tot = 0;
+	gvar.biblang.pbar_num = 0;
+	gvar.biblang.pbar_sub_tot = 0;
+	gvar.biblang.pbar_sub_num = 0;
+}
+
+export function inc_progress(inc_sub = false, reset_sub = true){
+	if(gvar.biblang.dv_pbar == null){
+		return;
+	}
+	if(inc_sub){ gvar.biblang.pbar_sub_num++; }
+	else {
+		gvar.biblang.pbar_num++;
+		if(reset_sub){
+			gvar.biblang.pbar_sub_tot = 0;
+			gvar.biblang.pbar_sub_num = 0;
+		}
+	}
+
+	const subt = gvar.biblang.pbar_sub_tot;
+	const subn = gvar.biblang.pbar_sub_num;
+	let pp = 0;
+	if((subt > 0) && (subn >= 0) && (subn < subt)){ pp = (subn / subt); } else { pp = 1; }
+
+	const tot = gvar.biblang.pbar_tot + 1;
+	const num = gvar.biblang.pbar_num - 1 + pp;
+	let pg = 0;
+	if((tot > 0) && (num >= 0) && (num < tot)){ pg = (num / tot); } else { pg = 1; }
+
+	const last = gvar.biblang.pbar_last ?? 0;
+	if((pg - last) > 0.1){
+		gvar.biblang.dv_pbar.value = pg;
+		gvar.biblang.pbar_last = pg;
+	}
+}
+
 function init_history(){
 	if(gvar.biblang == null){ gvar.biblang = {}; }
 	gvar.biblang.history = [];
@@ -279,6 +316,7 @@ function init_biblang_conf(){
 	gvar.biblang.regex_insensitive = true;
 
 	reset_crono();
+	reset_progress();
 	reset_curr_range();
 }
 
@@ -395,6 +433,7 @@ function arr_diff(aa, bb){
 }
 
 async function calc_before_any(aa, bb){
+	inc_progress();
 	gvar.biblang.add_scod = true;
 	const oaa = await aa();
 	gvar.biblang.add_scod = false;
@@ -439,6 +478,7 @@ async function calc_before_any(aa, bb){
 }
  
 async function calc_followed_by(aa, bb){
+	inc_progress();
 	gvar.biblang.add_scod = true;
 	const oaa = await aa();
 	gvar.biblang.add_scod = false;
@@ -483,6 +523,7 @@ async function calc_followed_by(aa, bb){
 }
  
 async function calc_and(aa, bb){
+	inc_progress();
 	const oaa = await aa();
 	//const obb = await bb();
 	const obb = await bb(oaa);
@@ -509,6 +550,7 @@ async function calc_and(aa, bb){
 }
  
 async function calc_or(aa, bb, symb){	
+	inc_progress();
 	const oaa = await aa();
 	const obb = await bb();
 	
@@ -534,6 +576,7 @@ async function calc_or(aa, bb, symb){
 }
 
 async function calc_asig(aa, bb){
+	inc_progress();
 	const oaa = await aa(GET_TOK);
 	const obb = await bb();
 	
@@ -570,6 +613,7 @@ async function calc_asig(aa, bb){
 }
 
 async function calc_not(aa, bb){
+	inc_progress();
 	const oaa = await aa();
 	const obb = await bb();
 
@@ -765,6 +809,7 @@ export function fill_range(vr1, vr2){
 }
 
 async function calc_range(aa, bb){
+	inc_progress();
 	const oaa = await aa();
 	const obb = await bb();
 
@@ -806,6 +851,7 @@ async function calc_range(aa, bb){
 }
 
 async function calc_comment(aa, bb){
+	inc_progress();
 	const oaa = await aa();
 	const obb = await bb(GET_TOK);
 	if(gvar.dbg_biblang){
@@ -1566,11 +1612,12 @@ async function find_regex(bib, num, rx, prev){
 			add_dbg_log("find_regex PREV");
 			add_dbg_log(prev.op);
 		}
-		gvar.biblang.prog_bar.tot_verses_part = prv_verses.length;
 		let ii = 0;
 		const all_mm = [];
+		gvar.biblang.pbar_sub_tot = prv_verses.length;
+		gvar.biblang.pbar_sub_num = 0;
 		for(ii = 0; ii < prv_verses.length; ii++){
-			gvar.biblang.prog_bar.num_verses_part = ii;
+			inc_progress(true);
 			const vr = prv_verses[ii];
 			const vii = vr.split(":");
 			const all_ocu = await verse_matches(rxbib, vii, rxo);
@@ -1627,7 +1674,8 @@ async function find_regex(bib, num, rx, prev){
 }
 
 async function calc_base_term(term, prev){
-	if(DEBUG_PARSER){ 
+	inc_progress();
+	if(DEBUG_PARSER){
 		//console.trace();
 		console.log(`calc_base_term. term=${term}, prev=${prev}`); 
 	}
@@ -1810,6 +1858,7 @@ export async function eval_biblang_command(command, config){
 	reset_curr_range();
 	reset_texta();
 	reset_crono();
+	reset_progress();
 
 	if(config != null){
 		set_biblang_conf(config);
@@ -1925,7 +1974,10 @@ function calc_range_tot_verses(){
 async function calc_scod_idx(arr_vrs, lscods){
 	const all_idx = {};
 	let ii = 0;
+	gvar.biblang.pbar_sub_tot = arr_vrs.length;
+	gvar.biblang.pbar_sub_num = 0;
 	for(ii = 0; ii < arr_vrs.length; ii++){
+		inc_progress(true);
 		const vr = arr_vrs[ii];
 		const vii = vr.split(":");
 		const n2b = gvar.num2book_en;

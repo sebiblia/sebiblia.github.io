@@ -26,6 +26,7 @@ const shortcuts = {
 
 const msg_es = {
 	loading: "BAJANDO ",
+	reading: "LEYENDO ",
 	in_cache: "(EN CACHE)",
 	finding: "Encontrando",
 	scod_search: "Codigos Strong en:",
@@ -90,6 +91,7 @@ const msg_es = {
 
 const msg_en = {
 	loading: "LOADING ",
+	reading: "READING ",
 	in_cache: "(IN CACHE)",
 	finding: "Finding",
 	scod_search: "Strong Codes in:",

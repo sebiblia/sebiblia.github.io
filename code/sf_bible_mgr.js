@@ -873,7 +873,7 @@ async function import_file(bib_fl, fl_id){
 	const resp = await import(bib_fl);
 
 	add_dbg_log("FINISHED importing file " + bib_fl);
-	end_dv_loading();
+	end_dv_pbar();
 	return resp;
 }
 
@@ -1291,51 +1291,39 @@ async function start_loading(file_nam, fl_id){
 		//return;
 	}
 
-	/*
-	let dv_loading = document.getElementById(id_dv_loading);
-	if(dv_loading != null){
-		return;
-	}
-	
-	const msg_ld = gvar.all_msg.loading;
-	const tag_fl_nam = `<div class="file_loading"><a class="loading_ref" href=${file_nam}>${msg_ld} ${fl_id}</a> ${msg_in_cache}</div><br>`;
-	const tag_img = `<progress id="${id_pbar_loading}" class="download_bar" value="0" max="1"></progress>`;
-	
-	dv_loading = document.createElement("div");
-	dv_loading.id = id_dv_loading;
-	dv_loading.classList.add("aux_item", "file_loading");
-	dv_loading.innerHTML = tag_fl_nam + tag_img;
-	
-	const id_caller = gvar.id_load_file_caller ?? id_select;
-	const dv_header = document.getElementById(id_caller);
-	if(dv_header != null){
-		dv_header.after(dv_loading);
-	}*/
-
-	const pbar = start_dv_loading(file_nam, fl_id, msg_in_cache);
+	const msg = get_msg_pbar(file_nam, fl_id, msg_in_cache, gvar.all_msg.loading);
+	const pbar = start_dv_pbar(msg);
 
 	await download_file(file_nam, pbar);
 }
 
-function start_dv_loading(file_nam, fl_id, msg_in_cache){
-	let dv_loading = document.getElementById(id_dv_loading);
+function get_msg_pbar(file_nam, fl_id, msg_in_cache, msg_ld){
+	const tag_fl_nam = `<div class="file_loading"><a class="loading_ref" href=${file_nam}>${msg_ld} ${fl_id}</a> ${msg_in_cache}</div><br>`;
+	return tag_fl_nam;
+}
+
+export function start_dv_pbar(msg, id_dv = id_dv_loading, id_pbar = id_pbar_loading){
+	if(in_nodejs()){	// working from node
+		return;
+	}
+	if(gvar.as_local){
+		return;
+	}
+	let dv_loading = document.getElementById(id_dv);
 	if(dv_loading != null){
 		return null;
 	}
 
-	const msg_ld = gvar.all_msg.loading;
-	const tag_fl_nam = `<div class="file_loading"><a class="loading_ref" href=${file_nam}>${msg_ld} ${fl_id}</a> ${msg_in_cache}</div><br>`;
-
 	const pbar = document.createElement('progress');
-	pbar.id = id_pbar_loading;
+	pbar.id = id_pbar;
 	pbar.classList.add("download_bar");
 	pbar.value = 0;
 	pbar.max = 1;
 
 	dv_loading = document.createElement("div");
-	dv_loading.id = id_dv_loading;
+	dv_loading.id = id_dv;
 	dv_loading.classList.add("aux_item", "file_loading");
-	dv_loading.innerHTML = tag_fl_nam;
+	dv_loading.innerHTML = msg;
 	dv_loading.appendChild(pbar);
 
 	const id_caller = gvar.id_load_file_caller ?? id_select;
@@ -1345,18 +1333,14 @@ function start_dv_loading(file_nam, fl_id, msg_in_cache){
 	return pbar;
 }
 
-function end_dv_loading(){
+export function end_dv_pbar(id_dv = id_dv_loading){
 	if(in_nodejs()){	// working from node
 		return;
 	}
-	if(gvar.as_local){
-		return;
-	}
-	let dv_loading = document.getElementById(id_dv_loading);
+	let dv_loading = document.getElementById(id_dv);
 	if(dv_loading != null){
 		dv_loading.remove();
 	}
-	//await new Promise(resolve => setTImeout(resolve, 0));
 }
 
 export function calc_next_scode(scode){
@@ -1592,19 +1576,6 @@ export async function get_socus_text(scod, loc, cri){
 	}
 }
 
-// DEPRECATED. Use get_socus_text
-export async function get_socu_text(socuid, scod){
-	try{
-		await import_socu_text(socuid);
-
-		if(gvar.full_socu_text[socuid][scod] == null){ return null; }
-		return gvar.full_socu_text[socuid][scod];
-	} catch {
-		console.error("FAILED get_local_text " + socuid + " " + scod);
-		return null;
-	}
-}
-
 function cmp_iso_dates(dt1, dt2){
 	let cmp = 5;
 	try{
@@ -1620,7 +1591,8 @@ function cmp_iso_dates(dt1, dt2){
 }
 
 async function read_db_bibobject(bib_fl, locid){
-	const pbar = start_dv_loading(bib_fl, locid, "LOC_DB");
+	const msg = get_msg_pbar(bib_fl, locid, " (LOC_DB)", gvar.all_msg.reading);
+	const pbar = start_dv_pbar(msg);
 	add_dbg_log("reading LOC_DB file " + bib_fl);
 
 	if(pbar != null){
@@ -1631,7 +1603,7 @@ async function read_db_bibobject(bib_fl, locid){
 	const resp = await read_db_obj(bib_fl).catch(() => null);
 
 	add_dbg_log("FINISHED reading LOC_DB file " + bib_fl);
-	end_dv_loading();
+	end_dv_pbar();
 	return resp;
 }
 

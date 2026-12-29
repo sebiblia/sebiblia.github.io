@@ -4,6 +4,7 @@ THIS CODE IS BASED ON PACKAGE ExpressionParser
 IT HAS SOME ADAPTATIONS
 */
 
+import { gvar, } from './sf_search_mgr.js';
 import { is_posible_verse, parse_citation, } from './sf_biblang_mgr.js';
 
 const DEBUG_EV_RPN = false;
@@ -245,6 +246,7 @@ export class ExpressionParser {
 				if(DEBUG_TOKENIZE){ console.log(`push_tok. MATCHED SPECIAL CASE tok3=${tok3}`); }
 				tokens.pop();
 				tokens.push(tok3);
+				gvar.biblang.pbar_tot = tokens.length;
 				return;
 			}
 			const tok2 = lst + '.' + tok;
@@ -253,10 +255,12 @@ export class ExpressionParser {
 				if(DEBUG_TOKENIZE){ console.log(`push_tok. MATCHED SPECIAL CASE tok2=${tok2}`); }
 				tokens.pop();
 				tokens.push(tok2);
+				gvar.biblang.pbar_tot = tokens.length;
 				return;
 			}
 		}
 		tokens.push(tok);		
+		gvar.biblang.pbar_tot = tokens.length;
 	}
     tokenize(expression) {
         let token = "";

@@ -8,12 +8,13 @@ import { get_new_dv_under, scroll_to_top, toggle_select_option, get_opt_id,
 
 import { verse_to_min_greek, verse_to_may_greek, verse_to_hebrew, get_text_analysis, make_strong_ref, get_scode_def, get_citation, 
 	get_scode_mutus, get_scode_roots, get_next_scode, get_prev_scode, fill_bibobj_vtxt, fill_bibobj_cit_and_ref, local_scod_bibles, 
-	get_verse_refs, get_socu_text, get_socus_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def, loc_to_sloc,
+	get_verse_refs, get_socus_text, fill_cri_asc, fill_loc_asc, CLOSING_STRONG_CHAR, get_scode_full_def, loc_to_sloc,
+	start_dv_pbar, end_dv_pbar,
 } from './sf_bible_mgr.js';
 
 import { init_lang, } from './sf_lang_mgr.js';
 import { init_biblang, eval_biblang_command, set_biblang_conf, verse_disp, get_txt_matches, cmp_verses,  
-	conf_to_mini, mini_to_conf, encode_mini, decode_mini, OT_nams, NT_nams, LOC_nams, add_dbg_log, 
+	conf_to_mini, mini_to_conf, encode_mini, decode_mini, OT_nams, NT_nams, LOC_nams, add_dbg_log, inc_progress,
 } from './sf_biblang_mgr.js'
 
 import { DB_NAME, STORE_NAMES, open_db, write_db_obj, read_db_obj, delete_db_obj, list_store_ids, list_db_stores,
@@ -115,6 +116,10 @@ const id_loading_bibles = "id_loading_bibles";
 const id_loaded_bibles = "id_loaded_bibles";
 const id_bibles_all_loaded = "id_bibles_all_loaded";
 const id_bible_edit_item = "id_bible_edit_item";
+
+const id_biblang_dv_pbar = "id_biblang_dv_pbar";
+const id_biblang_pbar = "id_biblang_pbar";
+
 
 const id_bible_sele_mode = 1;
 const id_bible_dele_mode = 2;
@@ -402,10 +407,13 @@ async function do_select(prv_conf){
 		conf.curr_LOC = loc_bib;
 		conf.regex_input = rxin;
 	}
-	
+
+	await clear_verses();
+	gvar.biblang.dv_pbar = start_dv_pbar(gvar.all_msg.finding, id_biblang_dv_pbar, id_biblang_pbar);
+
 	//start_biblang_command();		
 	const bl_obj = await eval_biblang_command(expr, conf);
-	
+
 	fill_search_info(bl_obj);
 	await fill_verses(bl_obj);
 
@@ -414,7 +422,8 @@ async function do_select(prv_conf){
 	if(dv_dbg_log != null){
 		toggle_dbg_info("keep");
 	}
-	
+
+	end_dv_pbar(id_biblang_dv_pbar);
 	write_storage_state();
 	
 	const dv_hist = document.getElementById(id_history);
@@ -884,6 +893,24 @@ function in_nodejs(){
 	return (typeof window === 'undefined');
 }
 
+async function clear_verses(){
+	if(in_nodejs()){	// working from node
+		return null;
+	}
+	const dv_verses = document.getElementById(id_verses);
+	dv_verses.innerHTML = "";
+
+	await new Promise((resolve) => requestAnimationFrame(resolve));
+	// Aquí ya se ejecutó al menos un tick previo al pintado del siguiente frame.
+
+	// Si tienes un cálculo pesado síncrono justo después y quieres asegurar un paint completo:
+	await new Promise((resolve) => {
+		requestAnimationFrame(() => requestAnimationFrame(resolve));
+	});
+
+	return dv_verses;
+}
+
 export async function fill_verses(bl_obj){
 	if(bl_obj.fill_only_data == null){
 		bl_obj.fill_only_data = gvar.as_local;
@@ -942,10 +969,9 @@ export async function fill_verses(bl_obj){
 	
 	let dv_verses = null;
 	if(! only_data){
-		dv_verses = document.getElementById(id_verses);
-		dv_verses.innerHTML = "";
+		dv_verses = await clear_verses();
 
-		if(all_vrs.length == 0){
+		if((dv_verses != null) && (all_vrs.length == 0)){
 			dv_verses.innerHTML = gvar.all_msg.no_verses;
 		}
 		
@@ -963,8 +989,12 @@ export async function fill_verses(bl_obj){
 	
 	let txta_bobj = null;
 	
+	gvar.biblang.pbar_sub_tot = all_vrs.length;
+	gvar.biblang.pbar_sub_num = 0;
+	inc_progress(false, false);
 	let ii = 0;
 	for(ii = 0; ii < all_vrs.length; ii++){
+		inc_progress(true);
 		const cod_vr = all_vrs[ii];
 		const bibobj = vid_to_bibobj(cod_vr);
 		all_bibobj.push(bibobj);
@@ -2001,10 +2031,6 @@ async function toggle_occurs(dv_parent_ops, dv_opt, scod){
 	const loc_bib = gvar.biblang.curr_LOC;
 	const sloc_bib = loc_to_sloc[loc_bib];
 	const lang = gvar.bib_lang[loc_bib];
-
-	//const socuid = gvar.lang_occus[lang];
-	//const all_ocus = await get_socu_text(socuid, scod);
-	//const sub_ops = get_ocu_options(all_ocus);
 
 	const all_ocus = await get_socus_text(scod);
 	const sub_ops = get_socus_options(scod, all_ocus);
