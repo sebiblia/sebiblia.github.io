@@ -1715,6 +1715,8 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 	const ops = gvar.tok_ops_scod; // ["select", "add", "biblehub"];
 	let clk_fn = async function(dv_ret, dv_ops, val_sel, idx_sel){
 		let the_expr = null;
+		const opt_id = get_opt_id(id_tggl_menu, idx_sel);
+		gvar.id_load_file_caller = opt_id;
 		if(idx_sel == 0){
 			dv_expr.value = scod;
 			await do_select();
@@ -1731,7 +1733,7 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 			end_tok_menu(dv_ops, dv_expr);
 		}
 		if(idx_sel == 3){
-			gvar.id_load_file_caller = id_tggl_menu;
+			//gvar.id_load_file_caller = id_tggl_menu;
 			const roots = await get_scode_roots(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_roots");
@@ -1744,7 +1746,7 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 			toggle_scod_subops(dv_ops, scod, id_tggl_menu, idx_sel, subops);
 		}
 		if(idx_sel == 4){
-			gvar.id_load_file_caller = id_tggl_menu;
+			//gvar.id_load_file_caller = id_tggl_menu;
 			const mutus = await get_scode_mutus(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_mutus");
@@ -1757,7 +1759,6 @@ function toggle_scod_menu(dv_up, bibobj, tok){
 			toggle_scod_subops(dv_ops, scod, id_tggl_menu, idx_sel, subops);
 		}
 		if(idx_sel == 5){
-			const opt_id = get_opt_id(id_tggl_menu, idx_sel);
 			const dv_opt = document.getElementById(opt_id);
 			
 			await toggle_occurs(dv_ops, dv_opt, scod);
@@ -1883,6 +1884,8 @@ function toggle_scod_actions(dv_def, scod){
 	const dv_expr = document.getElementById(id_expression);
 	let clk_fn = async function(dv_ret, dv_ops, val_sel, idx_sel){
 		let the_expr = null;
+		const opt_id = get_opt_id(id_menu, idx_sel);
+		gvar.id_load_file_caller = opt_id;
 		if(idx_sel == 0){
 			const prv = await get_prev_scode(scod);
 			dv_expr.value = prv;
@@ -1894,7 +1897,7 @@ function toggle_scod_actions(dv_def, scod){
 			await do_select();
 		}
 		if(idx_sel == 2){
-			gvar.id_load_file_caller = id_menu;
+			//gvar.id_load_file_caller = id_menu;
 			const roots = await get_scode_roots(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_roots");
@@ -1907,7 +1910,7 @@ function toggle_scod_actions(dv_def, scod){
 			toggle_scod_subops(dv_ops, scod, id_menu, idx_sel, subops);
 		}
 		if(idx_sel == 3){
-			gvar.id_load_file_caller = id_menu;
+			//gvar.id_load_file_caller = id_menu;
 			const mutus = await get_scode_mutus(scod);
 			if(DEBUG_SCODS){
 				console.log("get_scode_mutus");
@@ -1920,7 +1923,7 @@ function toggle_scod_actions(dv_def, scod){
 			toggle_scod_subops(dv_ops, scod, id_menu, idx_sel, subops);
 		}
 		if(idx_sel == 4){
-			const opt_id = get_opt_id(id_menu, idx_sel);
+			//const opt_id = get_opt_id(id_menu, idx_sel);
 			const dv_opt = document.getElementById(opt_id);
 			
 			await toggle_occurs(dv_ops, dv_opt, scod);

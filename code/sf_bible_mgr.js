@@ -1301,11 +1301,12 @@ async function start_loading(file_nam, fl_id){
 	}
 	
 	const msg_ld = gvar.all_msg.loading;
-	const tag_fl_nam = `<div class="file_loading_name"><a class="exam_ref" href=${file_nam}>${msg_ld} ${fl_id}</a> ${msg_in_cache}</div><br>`;
+	const tag_fl_nam = `<div class="file_loading"><a class="loading_ref" href=${file_nam}>${msg_ld} ${fl_id}</a> ${msg_in_cache}</div><br>`;
 	const tag_img = `<progress id="${id_ui_loading}" class="download_bar" value="0" max="1"></progress>`;
 	
 	dv_loading = document.createElement("div");
 	dv_loading.id = id_dv_loading;
+	dv_loading.classList.add("aux_item", "file_loading");
 	dv_loading.innerHTML = tag_fl_nam + tag_img;
 	
 	const id_caller = gvar.id_load_file_caller ?? id_select;
