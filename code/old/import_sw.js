@@ -64,3 +64,34 @@ function end_pbar(){
 	}
 }
 
+async function init_sw_listener(){
+	if(gvar.as_local){ return; }
+	if(gvar.sw_listeners == null){
+		gvar.sw_listeners = new Map(); // url -> performance.now()
+	}
+
+	navigator.serviceWorker?.addEventListener('message', async (event) => {
+		const msg = event.data;
+		if (msg?.type !== 'SW_PROGRESS'){ return; }
+		const pbar = document.getElementById(id_pbar_loading);
+		if(pbar == null){ return; }
+		const tm = gvar.sw_listeners.get(msg.url);
+		if(tm != gvar.sw_min_listener_tm){ return; }
+		if(gvar.sw_min_owner == null){ gvar.sw_min_owner = msg.url; }
+		if(gvar.sw_min_owner != msg.url){ return; }
+		const ratio = msg.total > 0 ? Math.min(0.9, msg.loaded / msg.total) : 0.5;
+		pbar.value = ratio;
+		await new Promise((rr) => requestAnimationFrame(rr));
+	});
+}
+
+/*
+client.postMessage({
+	type: 'SW_PROGRESS',
+	url: request.url,
+	loaded,
+	total,
+	done: false,
+});
+*/
+

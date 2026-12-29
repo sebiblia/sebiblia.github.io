@@ -3798,7 +3798,14 @@ async function sync_local_bibs(){
 	}
 	for(ii = 0; ii < db_bibkks.length; ii++){
 		const bibkk = db_bibkks[ii];
-		if(gvar.local_bibs[bibkk] == null){
+
+		if(bibkk.startsWith("../data/")){
+			continue;
+		}
+
+		const st_binfo = gvar.local_bibs[bibkk];
+		if(DEBUG_SYNC_LOCAL_BIBLE && (st_binfo != null)){ console.log(`sync_local_bibs. bibkk=${bibkk}. OK`); }
+		if(st_binfo == null){
 			if(DEBUG_SYNC_LOCAL_BIBLE){ console.log(`sync_local_bibs. READING bibkk=${bibkk}`); }
 			num_add++;
 
@@ -3817,7 +3824,11 @@ async function sync_local_bibs(){
 		}
 	}
 	update_selected_bibs();
-	console.log(`sync_local_bibs. num_del=${num_del} num_add=${num_add}`);
+	let warn_del = "";
+	if(num_del > 0){ warn_del = gvar.all_msg.icon_not_ok; }
+	let warn_add = "";
+	if(num_add > 0){ warn_add = gvar.all_msg.icon_not_ok; }
+	console.log(`sync_local_bibs. num_del=${num_del} ${warn_del} num_add=${num_add} ${warn_add}`);
 	if(DEBUG_SYNC_LOCAL_BIBLE){
 		console.log(`sync_local_bibs. SYNCED gvar.local_bibs`);
 		console.log(gvar.local_bibs);
