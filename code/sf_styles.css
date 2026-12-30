@@ -150,9 +150,13 @@ body {
 }
 
 .adapt_menu_bar {
+	height: 10vh;
 	display: grid;
-	grid-template-columns: 1fr 6vh;
+	grid-template-columns: 1fr 6vh 2vh;
 	grid-template-rows: 1fr;
+
+	align-content: center;
+    align-items: center;
 
 	background-color: #0b142c;
 	border: 2px solid #23418c;
@@ -194,17 +198,6 @@ body {
 .adapt_item.active {
 	background-color: #04AA6D;
 	color: #ffffff;
-}
-
-.adapt_menu_pop {
-	height: 10vh;
-	align-items: center;  
-	align-content: center;
-	padding: 0em 1em 0em 1em;
-	font-size: 3vh;
-
-	grid-column: 2;
-	grid-row: 1;	
 }
 
 /*
@@ -397,14 +390,6 @@ a.loading_ref:hover {
 
 .width_5 {
 	width: 5%;
-}
-
-.top_menu_font{
-	font-family: DevineSwash_font;
-	display:flex;
-	align-items: center;
-	margin-left: 0.2em;
-	font-size: 2em;
 }
 
 .col_yellow {
@@ -1006,5 +991,26 @@ a.ref_joseluisquiroga:visited {
 	opacity: 0.6;
 	cursor: wait;
 	pointer-events: none;
+}
+
+.top_menu_font{
+	font-family: DevineSwash_font;
+	display:inline-block;
+	align-items: center;
+	margin-left: 0.2em;
+	font-size: 2.5em;
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.adapt_menu_pop {
+	height: 10vh;
+	align-items: center;
+	align-content: center;
+	padding: 0em 1em 0em 1em;
+	font-size: 3vh;
+
+	grid-column: 2;
+	grid-row: 1;
 }
 
