@@ -467,11 +467,11 @@ function init_handlers(){
 		ev1.preventDefault();
 	});
 
-	add_verses_drag_handler();
+	add_drag_handler(id_verses, go_prev_chapter, go_next_chapter);
 }
 
-function  add_verses_drag_handler(){
-	const dv_verses = document.getElementById(id_verses);
+function  add_drag_handler(id_dv_drag, prev_fn, next_fn, pm_fn){
+	const dv_drag = document.getElementById(id_dv_drag);
 	let startX = 0;
 	let startY = 0;
 	let startTime = 0;
@@ -480,39 +480,39 @@ function  add_verses_drag_handler(){
 	const tiempoMaxRapido = 250; // ms: menos de esto = rápido; más = lento
 	const umbralDistancia = 50;
 
-	dv_verses.style.touchAction = 'pan-y';
+	dv_drag.style.touchAction = 'pan-y';
 
-	dv_verses.addEventListener('pointerdown', (e) => {
-		startX = e.clientX;
-		startY = e.clientY;
+	dv_drag.addEventListener('pointerdown', (ev1) => {
+		startX = ev1.clientX;
+		startY = ev1.clientY;
 		huboArrastre = false;
 		startTime = performance.now();
 	});
 
-	dv_verses.addEventListener('pointermove', (e) => {
+	dv_drag.addEventListener('pointermove', (ev1) => {
 		if (huboArrastre) return;
-		const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+		const dist = Math.hypot(ev1.clientX - startX, ev1.clientY - startY);
 		if (dist > umbralClic) {
 			huboArrastre = true;
 		}
 	});
 
 	// Fase de captura (tercer argumento = true) para atrapar el click antes que llegue al hijo
-	dv_verses.addEventListener('click', (e) => {
-			if (huboArrastre) {
-			e.preventDefault();
-			e.stopPropagation();
-			huboArrastre = false;
+	dv_drag.addEventListener('click', (ev1) => {
+			if(huboArrastre){
+				ev1.preventDefault();
+				ev1.stopPropagation();
+				huboArrastre = false;
 			}
 		},
 		true
 	);
 
-	dv_verses.addEventListener('pointerup', (e) => {
+	dv_drag.addEventListener('pointerup', async (ev1) => {
 		if (!huboArrastre) return;
 
-		const deltaX = e.clientX - startX;
-		const deltaY = e.clientY - startY;
+		const deltaX = ev1.clientX - startX;
+		const deltaY = ev1.clientY - startY;
 		const duracion = performance.now() - startTime; // en milisegundos
 		const distancia = Math.abs(deltaX);
 		const velocidad = distancia / duracion; // píxeles por milisegundo (ej. 0.5 px/ms = 500 px/s)
@@ -527,9 +527,9 @@ function  add_verses_drag_handler(){
 		}
 
 		if(deltaX > 0){
-			go_prev_chapter();
+			prev_fn?.(pm_fn);
 		} else {
-			go_next_chapter();
+			next_fn?.(pm_fn);
 		}
 
 		// Pequeño reseteo de seguridad por si no se dispara 'click' (ej. arrastre cancelado)
@@ -735,7 +735,9 @@ async function fill_sdefs(bl_obj){
 			const dv_scod_acts = toggle_scod_actions(dv_def, scod);
 			toggle_scod_full_def(dv_scod_acts, scod);
 			scroll_to_top(dv_def);
-		});		
+		});
+
+		add_drag_handler(dv_def.id, go_prev_scod, go_next_scod, scod);
 	}
 }
 
@@ -1907,6 +1909,20 @@ function set_css_matches(vs_txt, bibobj, bl_obj){
 	return htm.txt;	
 }
 
+async function go_prev_scod(scod){
+	const dv_expr = document.getElementById(id_expression);
+	const prv = await get_prev_scode(scod);
+	dv_expr.value = prv;
+	await do_select();
+}
+
+async function go_next_scod(scod){
+	const dv_expr = document.getElementById(id_expression);
+	const nxt = await get_next_scode(scod);
+	dv_expr.value = nxt;
+	await do_select();
+}
+
 function toggle_scod_actions(dv_def, scod){
 	const id_menu = id_menu_scod_def;
 		
@@ -1917,14 +1933,16 @@ function toggle_scod_actions(dv_def, scod){
 		const opt_id = get_opt_id(id_menu, idx_sel);
 		gvar.id_load_file_caller = opt_id;
 		if(idx_sel == 0){
-			const prv = await get_prev_scode(scod);
-			dv_expr.value = prv;
-			await do_select();
+			await go_prev_scod(scod);
+			//const prv = await get_prev_scode(scod);
+			//dv_expr.value = prv;
+			//await do_select();
 		}
 		if(idx_sel == 1){
-			const nxt = await get_next_scode(scod);
-			dv_expr.value = nxt;
-			await do_select();
+			await go_next_scod(scod);
+			//const nxt = await get_next_scode(scod);
+			//dv_expr.value = nxt;
+			//await do_select();
 		}
 		if(idx_sel == 2){
 			//gvar.id_load_file_caller = id_menu;
@@ -3259,6 +3277,8 @@ async function toggle_scod_full_def(dv_def, scod, lang){
 		return;
 	}
 	gvar.id_load_file_caller = id_full_scod_def;
+
+	add_drag_handler(id_full_scod_def, go_prev_scod, go_next_scod, scod);
 
 	dv_txt.classList.add("full_width");
 	dv_txt.style.whiteSpace = 'pre-wrap';
