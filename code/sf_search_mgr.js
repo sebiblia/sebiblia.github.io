@@ -467,6 +467,8 @@ function init_handlers(){
 		ev1.preventDefault();
 	});
 
+	add_drag_handler(id_search, back_history, forward_history);
+	add_drag_handler(id_select, back_history, forward_history);
 	add_drag_handler(id_verses, go_prev_chapter, go_next_chapter);
 }
 
@@ -749,6 +751,8 @@ function fill_search_info(bl_obj){
 		dv_info.id = id_info;
 		dv_info.classList.add("search_info");
 		dv_select.after(dv_info);
+
+		add_drag_handler(id_info, go_prev_crono, go_next_crono);
 	}
 	
 	const lang = gvar.lang;
