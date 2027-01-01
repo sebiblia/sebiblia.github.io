@@ -4056,18 +4056,20 @@ function toggle_bible_edit(dv_bib){
 	dv_edi_bib.innerHTML = "";
 
 	const inp_id = document.createElement("input");
+	inp_id.classList.add("inp_bib_name");
 	inp_id.value = binfo.bibid;
 	inp_id.type = "text";
 	dv_edi_bib.appendChild(inp_id);
 
-	const inp_nm = document.createElement("input");
+	const inp_nm = document.createElement("input"); //
+	inp_nm.classList.add("inp_bib_name");
 	inp_nm.value = binfo.description;
 	inp_nm.type = "text";
 	dv_edi_bib.appendChild(inp_nm);
 
 	const dv_save = document.createElement("div");
 	dv_save.innerHTML = gvar.all_msg.bibles_ok;
-	dv_save.classList.add("is_button");
+	dv_save.classList.add("is_button", "inp_bib_name");
 	dv_edi_bib.appendChild(dv_save);
 
 	dv_save.addEventListener('click', function() {
