@@ -4056,7 +4056,7 @@ function toggle_bible_edit(dv_bib){
 	dv_edi_bib.innerHTML = "";
 
 	const inp_id = document.createElement("input");
-	inp_id.classList.add("inp_bib_name");
+	inp_id.classList.add("inp_bib_id");
 	inp_id.value = binfo.bibid;
 	inp_id.type = "text";
 	dv_edi_bib.appendChild(inp_id);
@@ -4069,7 +4069,7 @@ function toggle_bible_edit(dv_bib){
 
 	const dv_save = document.createElement("div");
 	dv_save.innerHTML = gvar.all_msg.bibles_ok;
-	dv_save.classList.add("is_button", "inp_bib_name");
+	dv_save.classList.add("is_button", "inp_bib_ok");
 	dv_edi_bib.appendChild(dv_save);
 
 	dv_save.addEventListener('click', function() {
