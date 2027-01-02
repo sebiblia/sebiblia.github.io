@@ -879,12 +879,12 @@ async function import_file(bib_fl, fl_id){
 
 async function import_bible(bib_cod){
 	if(gvar.full_bible == null){ gvar.full_bible = {}; }
-	if(gvar.selected_bibs == null){ gvar.selected_bibs = {}; }
+	if(gvar.selected_mod_bibs == null){ gvar.selected_mod_bibs = {}; }
 	if(gvar.full_bible[bib_cod] != null){
 		return;
 	}
-	if(gvar.selected_bibs[bib_cod] != null){
-		const binfo = gvar.selected_bibs[bib_cod];
+	if(gvar.selected_mod_bibs[bib_cod] != null){
+		const binfo = gvar.selected_mod_bibs[bib_cod];
 		const locbib = await read_db_obj(binfo.bibkk);
 		if((locbib.data != null) && (locbib.data.verses != null)){
 			gvar.full_bible[bib_cod] = locbib.data.verses;

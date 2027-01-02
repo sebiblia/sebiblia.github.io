@@ -551,6 +551,9 @@ const loc_bible_nams = {
 	WEB: "(WEB) World Estandard Bible",
 };
 
+const default_bible_en = "KJVs";
+const default_bible_es = "RVAs";
+
 const is_strong_bib = {
 	RVAs: true,
 	RVAsi: true,
@@ -700,7 +703,7 @@ function init_common(){
 	gvar.tra_txt = tra_txt;
 	gvar.lang_occus = lang_occus;
 	gvar.lang_utra = lang_utra;
-	gvar.loc_bible = loc_bible_nams;
+	gvar.loc_bible_nams = loc_bible_nams;
 	gvar.is_strong_bib = is_strong_bib;
 }
 
@@ -709,6 +712,7 @@ function init_es(){
 	gvar.num2abbr = num2abbr_es;
 	
 	gvar.lang = 'es';
+	gvar.default_bible = default_bible_es;
 	gvar.book_names = num2book_es;
 	gvar.glb_all_books = num2book_es;
 	gvar.num2book = num2book_es;
@@ -736,6 +740,7 @@ function init_en(){
 	gvar.num2abbr = num2abbr_en;
 	
 	gvar.lang = 'en';
+	gvar.default_bible = default_bible_en;
 	gvar.book_names = num2book_en;
 	gvar.glb_all_books = num2book_en;
 	gvar.num2book = num2book_en;
